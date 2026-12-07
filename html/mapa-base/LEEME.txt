@@ -1,0 +1,14 @@
+MAPA BASE PROPIO (v5)
+
+teselas/  Calles, ríos, edificios y nombres de Norte de Santander, en formato de teselas
+          vectoriales (esquema OpenMapTiles). Zooms 5-11 en toda la región con un margen
+          amplio; zooms 12-14 solo dentro del departamento y unos km alrededor. Del zoom 15
+          en adelante el mapa amplía las del 14.
+          Sacadas el 07/12/2026 de OpenFreeMap (versión en version-teselas.txt).
+fuentes/  Letras Noto Sans (Regular, Bold, Italic) para los nombres del mapa.
+
+Datos © OpenStreetMap (licencia ODbL), © OpenMapTiles, servidos por OpenFreeMap.
+Los créditos se ven en el botón "i" del mapa.
+
+Si esta carpeta falta, la página usa OpenFreeMap en línea (mismo aspecto).
+Para actualizar las calles basta con volver a descargar las teselas con el mismo listado.

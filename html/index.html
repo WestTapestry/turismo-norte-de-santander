@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es" class="js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Norte de Santander · Turismo por subregiones</title>
+  <meta name="description" content="Mapa interactivo de las 6 subregiones turísticas de Norte de Santander.">
+  <link rel="icon" type="image/webp" href="../multimedia/anteo_cara.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Mapa real del municipio: MapLibre 5.24.1 (código abierto, copia local en lib/) + calles de OpenStreetMap (copia local en mapa-base/) -->
+  <link rel="stylesheet" href="lib/maplibre-gl.css">
+  <link rel="stylesheet" href="../estilos.css">
+</head>
+<body>
+
+  <!-- MODO QR: solo se ve cuando la persona llega escaneando el código de una sede -->
+  <div class="banner-qr">
+    <div class="contenedor">
+      <span id="banner-qr-texto">Estás explorando una subregión</span>
+      <a href="index.html">Ver todo Norte de Santander</a>
+    </div>
+  </div>
+
+  <!-- HUB: Encabezado del sitio (Hub → Encabezado personalizado) -->
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="index.html">
+        <img src="../multimedia/anteo_cara.webp" alt="Anteo">
+        <div><strong>Norte de Santander</strong><span>Turismo por subregiones</span></div>
+      </a>
+      <nav class="menu">
+        <a href="#mapa">Mapa</a>
+        <a href="#subregiones">Subregiones</a>
+        <a href="#anteo">Anteo</a>
+        <a href="#qr">Códigos QR</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HUB: Fila de portada con imagen de fondo + tarjeta de texto + botón -->
+  <section class="portada">
+    <div class="contenedor">
+      <span class="etiqueta">6 subregiones · 40 municipios</span>
+      <h1>Descubre Norte de Santander, <em>subregión por subregión</em></h1>
+      <p>Pasa el cursor por el mapa, elige una subregión y encuentra los lugares turísticos, comerciales y gastronómicos de cada municipio.</p>
+      <a class="boton" href="#mapa">Explorar el mapa</a>
+    </div>
+    <div class="portada__anteo anteo-saluda">
+      <span class="burbuja">¡Hola! Soy Anteo.<br>¿Exploramos juntos?</span>
+      <!-- Anteo saludando en video sin fondo (WebM con transparencia). En Safari/iPhone, app.js lo cambia por el WebP animado. -->
+      <video class="anteo-video" autoplay loop muted playsinline poster="../multimedia/anteo_saludando_sin_fondo_cuadro.webp" aria-label="Anteo, el oso de anteojos explorador, saludando">
+        <source src="../multimedia/anteo_saludando_sin_fondo.webm" type="video/webm">
+      </video>
+    </div>
+    <span class="portada__credito">Foto: Los Estoraques, La Playa de Belén · Julianruizp, CC BY-SA 4.0</span>
+  </section>
+
+  <!-- SOLO PÁGINA WEB: mapa interactivo (en Hub se reemplaza por una tarjeta de mapa de ArcGIS) -->
+  <section class="seccion" id="mapa">
+    <div class="contenedor">
+      <div class="seccion__titulo revelar">
+        <span class="etiqueta">Mapa interactivo</span>
+        <h2>¿Por dónde quieres empezar?</h2>
+        <p>Cada color es una subregión. Pasa el cursor para ver sus municipios y haz clic para entrar.</p>
+      </div>
+
+      <!-- v5: buscador y "Cerca de mí" -->
+      <div class="barra-mapa">
+        <div class="buscador" id="buscador" role="search">
+          <svg class="lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          <input id="buscar" type="search" placeholder="Busca un municipio, un hotel o un restaurante…" autocomplete="off" spellcheck="false"
+            role="combobox" aria-label="Buscar en el mapa" aria-controls="resultados" aria-expanded="false" aria-autocomplete="list">
+          <ul class="resultados" id="resultados" role="listbox" aria-label="Resultados"></ul>
+        </div>
+        <button class="boton-ubicacion" id="boton-ubicacion" type="button" title="Usar mi ubicación para ver lo que está cerca">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9.5" r="2.6"/></svg>
+          <span>Cerca de mí</span>
+        </button>
+      </div>
+
+      <div class="mapa-app">
+        <div class="mapa-lienzo" id="lienzo">
+          <button class="boton-volver" id="volver">← Todo Norte de Santander</button>
+          <svg id="mapa-svg" role="img" aria-label="Mapa de las subregiones de Norte de Santander"></svg>
+          <div class="ventanita" id="ventanita"></div>
+          <div class="ficha" id="ficha"></div>
+          <div class="tarjeta-ruta" id="tarjeta-ruta" aria-live="polite"></div>
+          <div class="aviso-mapa" id="aviso-mapa" role="status"></div>
+        </div>
+        <aside class="panel" id="panel"></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUB: 6 tarjetas de imagen (una por subregión), cada una enlaza a su página -->
+  <section class="seccion seccion--blanca" id="subregiones">
+    <div class="contenedor">
+      <div class="seccion__titulo revelar">
+        <span class="etiqueta">Las subregiones</span>
+        <h2>Seis regiones, un mismo departamento</h2>
+        <p>Cada subregión tiene un municipio sede donde Anteo te espera con un código QR.</p>
+      </div>
+      <div class="tarjetas" id="tarjetas"></div>
+    </div>
+  </section>
+
+  <!-- HUB: Fila con imagen + tarjeta de texto -->
+  <section class="seccion" id="anteo">
+    <div class="contenedor anteo-bloque">
+      <div class="anteo-bloque__img revelar">
+        <span class="burbuja" id="burbuja-poses">¡Hola! ¡Búscame en las sedes!</span>
+        <div class="poses-anteo">
+          <img class="activa" src="../multimedia/anteo_saludando.webp" data-dice="¡Hola! ¡Búscame en las sedes!" alt="Anteo saludando">
+          <img src="../multimedia/anteo_con_binoculares.webp" data-dice="Siempre buscando lugares nuevos…" alt="Anteo con binoculares">
+          <img src="../multimedia/anteo_tomando_una_foto.webp" data-dice="¡Sonríe! Esta va para el recuerdo." alt="Anteo tomando una foto">
+          <img src="../multimedia/anteo_leyendo_el_mapa.webp" data-dice="Según el mapa, falta poquito…" alt="Anteo leyendo el mapa">
+          <img src="../multimedia/anteo_celebrando.webp" data-dice="¡Llegamos! ¡Qué belleza!" alt="Anteo celebrando">
+        </div>
+      </div>
+      <div class="revelar" style="--retraso:.15s">
+        <span class="etiqueta">Tu guía</span>
+        <h2>Hola, soy Anteo</h2>
+        <p>Soy un oso de anteojos explorador, como los que viven en los bosques de niebla de Norte de Santander. Me vas a encontrar en cada municipio sede de las subregiones, con mi morral listo para la aventura.</p>
+        <p>Donde me veas, hay un código QR: escanéalo y te llevo directo a los lugares de esa subregión.</p>
+        <a class="boton" href="#qr">¿Cómo funciona?</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUB: 3 tarjetas de texto -->
+  <section class="seccion seccion--blanca" id="qr">
+    <div class="contenedor">
+      <div class="seccion__titulo revelar">
+        <span class="etiqueta">Códigos QR en las sedes</span>
+        <h2>Escanea y explora donde estás</h2>
+      </div>
+      <div class="pasos">
+        <div class="paso revelar" style="--retraso:0s"><img class="paso-anteo" src="../multimedia/anteo_asomandose.webp" alt=""><b>1</b><h3>Encuentra a Anteo</h3><p>En Cúcuta, Salazar de las Palmas, Sardinata, Ocaña, Bochalema y Pamplona hay un Anteo con su código QR.</p></div>
+        <div class="paso revelar" style="--retraso:0.12s"><img class="paso-anteo" src="../multimedia/anteo_tomando_una_foto.webp" alt=""><b>2</b><h3>Escanea el código</h3><p>Usa la cámara de tu celular. No necesitas descargar ninguna aplicación.</p></div>
+        <div class="paso revelar" style="--retraso:0.24s"><img class="paso-anteo" src="../multimedia/anteo_indicando_el_camino.webp" alt=""><b>3</b><h3>Explora tu subregión</h3><p>Se abre el mapa directo en la subregión donde estás, con sus municipios y lugares para visitar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUB: Pie de página -->
+  <footer class="pie">
+    <div class="contenedor">
+      <div class="pie__col">
+        <strong>Norte de Santander · Turismo por subregiones</strong>
+        <p>Proyecto desarrollado por <b>MacondoLab</b> de la Universidad Simón Bolívar para la Secretaría de Turismo de Norte de Santander.</p>
+      </div>
+      <div class="pie__col pie__col--der">
+        <p>Diseño y desarrollo web: <b class="pie__autor">Jorge Andres Herrera Aguirre</b></p>
+        <p>Límites municipales: Marco Geoestadístico Nacional, DANE (2020), vía geoBoundaries.</p>
+        <p>Mapa de calles: © OpenStreetMap · OpenMapTiles · OpenFreeMap. Rutas: servicio de OpenStreetMap (FOSSGIS).</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="datos-mapa.js"></script>
+  <script src="datos-lugares.js"></script>
+  <script src="datos-limites-indice.js"></script>
+  <script src="datos-hospedaje-comida.js"></script>
+  <script src="iconos-negocios.js"></script>
+  <script src="lib/maplibre-gl.js"></script>
+  <script src="estilo-mapa.js"></script>
+  <script src="mapa-real.js"></script>
+  <script src="app.js"></script>
+  <script src="ubicacion-rutas.js"></script>
+  <script src="buscador.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Códigos QR de las sedes · Norte de Santander</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../estilos.css">
+  <style>
+    .config { background: var(--blanco); border-radius: 18px; box-shadow: var(--sombra); padding: 1.2rem 1.4rem; margin: 2rem 0; }
+    .config label { font-weight: 800; display: block; margin-bottom: .4rem; }
+    .config input { width: 100%; font: 600 1rem var(--cuerpo); padding: .6rem .8rem; border-radius: 10px; border: 2px solid var(--arena); }
+    .config p { color: var(--gris); font-size: .9rem; margin: .5rem 0 0; }
+    .hojas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; padding-bottom: 3rem; }
+    .cartel { background: var(--verde); color: #fff; border-radius: 22px; overflow: hidden; text-align: center; border: 4px solid var(--color); break-inside: avoid; }
+    .cartel .arriba { position: relative; height: 150px; background: var(--color); }
+    .cartel .arriba { overflow: hidden; }
+    .cartel .arriba img { position: absolute; left: 50%; top: 6px; width: 250px; transform: translateX(-50%); }
+    .cartel .medio { padding: 1rem 1.2rem 1.4rem; }
+    .cartel h3 { font-size: 1.5rem; margin: .2rem 0; }
+    .cartel .sede { opacity: .9; margin: 0 0 .8rem; }
+    .cartel .qr { background: #fff; border-radius: 14px; padding: 12px; width: 200px; margin: 0 auto .8rem; }
+    .cartel .qr svg { width: 100%; height: auto; display: block; }
+    .cartel .escanea { font: 800 1.15rem var(--titulos); color: var(--amarillo); }
+    .cartel .url { font-size: .65rem; opacity: .7; word-break: break-all; margin-top: .4rem; }
+    @media (max-width: 900px) { .hojas { grid-template-columns: 1fr 1fr; } }
+    @media print {
+      .encabezado, .config, .no-imprimir { display: none; }
+      body { background: #fff; }
+      .hojas { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="index.html"><img src="../multimedia/anteo_cara.webp" alt=""><div><strong>Códigos QR</strong><span>Uno por cada sede de subregión</span></div></a>
+      <nav class="menu"><a href="index.html">← Volver al mapa</a><a href="#" onclick="print();return false">Imprimir</a></nav>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <div class="config">
+      <label for="base">Dirección de la página publicada</label>
+      <input id="base" type="url">
+      <p>Cada código abre <b>index.html?subregion=…&amp;qr=1</b>: el mapa entra directo a esa subregión y solo muestra la suya.
+      Mientras la página no esté publicada en internet, estos códigos son de prueba: cuando tenga su dirección definitiva, escríbela aquí y vuelve a imprimir.</p>
+    </div>
+    <div class="hojas" id="hojas"></div>
+  </main>
+
+  <script src="qrcode.js"></script>
+  <script>
+    const SEDES = [
+      ["metropolitana", "Área Metropolitana", "Cúcuta"],
+      ["centro", "Subregión Centro", "Salazar de las Palmas"],
+      ["norte", "Subregión Norte", "Sardinata"],
+      ["occidente", "Subregión Occidente (Provincia de Ocaña)", "Ocaña"],
+      ["suroriente", "Subregión Suroriente", "Bochalema"],
+      ["pamplona", "Provincia de Pamplona", "Pamplona"]
+    ];
+    const base = document.getElementById("base");
+    const guardada = localStorage.getItem("turismo-base-url");
+    base.value = guardada || location.href.replace(/qr\.html.*$/, "index.html");
+    function pintar() {
+      localStorage.setItem("turismo-base-url", base.value);
+      document.getElementById("hojas").innerHTML = SEDES.map(([id, nombre, sede]) => {
+        const url = base.value.split("?")[0] + "?subregion=" + id + "&qr=1";
+        const q = qrcode(0, "M"); q.addData(url); q.make();
+        const color = getComputedStyle(document.documentElement).getPropertyValue("--c-" + id);
+        return `<div class="cartel" style="--color:${color}">
+          <div class="arriba"><img src="../multimedia/anteo_saludando.webp" alt="Anteo"></div>
+          <div class="medio">
+            <h3>${nombre}</h3><p class="sede">Sede: ${sede}</p>
+            <div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}</div>
+            <div class="escanea">¡Escanéame y explora!</div>
+            <div class="url">${url}</div>
+          </div></div>`;
+      }).join("");
+    }
+    base.addEventListener("input", pintar);
+    pintar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,896 @@
+/* ============================================================
+   Turismo SubRegional · Norte de Santander — estilos del prototipo
+   Las secciones marcadas "HUB" usan solo cosas que ArcGIS Hub
+   también permite (colores, tipografía, imágenes, bordes, sombras
+   y un efecto al pasar el cursor). El mapa es lo único exclusivo
+   de la página web.
+   ============================================================ */
+
+:root {
+  --verde: #0e5c36;
+  --verde-oscuro: #083d24;
+  --amarillo: #f4c21b;
+  --crema: #fbf7ec;
+  --arena: #efe6cf;
+  --texto: #1e2b24;
+  --gris: #5d6b63;
+  --blanco: #ffffff;
+
+  /* Un color por subregión (en el mapa se usan con baja opacidad) */
+  --c-metropolitana: #e8892b;
+  --c-centro: #3f9e4d;
+  --c-norte: #2f74c0;
+  --c-occidente: #c4473a;
+  --c-suroriente: #8a5cc2;
+  --c-pamplona: #1f9a92;
+
+  --radio: 18px;
+  --sombra: 0 10px 30px rgba(8, 61, 36, 0.12);
+  --titulos: "Baloo 2", "Trebuchet MS", sans-serif;
+  --cuerpo: "Nunito", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--cuerpo);
+  color: var(--texto);
+  background: var(--crema);
+  line-height: 1.55;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--verde); }
+h1, h2, h3, h4 { font-family: var(--titulos); line-height: 1.1; margin: 0 0 .4em; }
+
+.contenedor { width: min(1200px, 92vw); margin: 0 auto; }
+.etiqueta {
+  display: inline-block;
+  font-family: var(--titulos);
+  font-weight: 700;
+  font-size: .85rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--verde);
+  background: rgba(244, 194, 27, .35);
+  padding: .2em .8em;
+  border-radius: 999px;
+  margin-bottom: .8rem;
+}
+.boton {
+  display: inline-block;
+  font-family: var(--titulos);
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+  color: var(--verde-oscuro);
+  background: var(--amarillo);
+  padding: .75em 1.6em;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #c99a0b;
+  transition: transform .15s, box-shadow .15s;
+}
+.boton:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #c99a0b; }
+.boton--claro { background: var(--blanco); box-shadow: 0 6px 0 var(--arena); }
+
+/* ---------- HUB · Encabezado del sitio ---------- */
+.encabezado {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--verde);
+  color: var(--blanco);
+  border-bottom: 3px solid var(--amarillo);
+}
+.encabezado .contenedor { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 0; }
+.marca { display: flex; align-items: center; gap: .7rem; color: inherit; text-decoration: none; }
+.marca img { width: 44px; height: 44px; object-fit: cover; object-position: 50% 18%; border-radius: 50%; background: var(--amarillo); }
+.marca strong { font-family: var(--titulos); font-size: 1.2rem; display: block; line-height: 1; }
+.marca span { font-size: .8rem; opacity: .85; }
+.menu { display: flex; gap: 1.3rem; }
+.menu a { color: var(--blanco); text-decoration: none; font-weight: 700; font-size: .95rem; opacity: .9; }
+.menu a:hover { color: var(--amarillo); opacity: 1; }
+
+/* ---------- HUB · Portada (fila con imagen de fondo) ---------- */
+.portada {
+  position: relative;
+  min-height: 78vh;
+  display: flex; align-items: center;
+  color: var(--blanco);
+  background:
+    linear-gradient(90deg, rgba(8, 61, 36, .88) 0%, rgba(8, 61, 36, .55) 45%, rgba(8, 61, 36, .05) 75%),
+    url("multimedia/occidente_estoraques.webp") center 35% / cover no-repeat;
+  overflow: hidden;
+}
+.portada .contenedor { padding: 5rem 0; }
+.portada h1 { font-size: clamp(2.4rem, 5.5vw, 4.4rem); max-width: 14ch; }
+.portada h1 em { font-style: normal; color: var(--amarillo); }
+.portada p { font-size: 1.2rem; max-width: 46ch; opacity: .95; margin: 0 0 2rem; }
+.portada .etiqueta { color: var(--verde-oscuro); background: var(--amarillo); }
+
+.portada__credito { position: absolute; left: 1rem; bottom: .6rem; font-size: .72rem; opacity: .7; }
+
+/* ---------- Secciones generales ---------- */
+.seccion { padding: 5rem 0; }
+.seccion--blanca { background: var(--blanco); }
+.seccion__titulo { text-align: center; max-width: 720px; margin: 0 auto 2.5rem; }
+.seccion__titulo h2 { font-size: clamp(2rem, 4vw, 3rem); color: var(--verde); }
+.seccion__titulo p { color: var(--gris); font-size: 1.1rem; margin: 0; }
+
+/* ============================================================
+   MAPA INTERACTIVO (solo página web)
+   ============================================================ */
+.mapa-app {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.mapa-lienzo {
+  position: relative;
+  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #f3eedf 100%);
+  border-radius: 28px;
+  box-shadow: var(--sombra);
+  padding: 1rem;
+  overflow: hidden;
+}
+.mapa-lienzo svg { width: 100%; height: min(82vh, 860px); display: block; touch-action: manipulation; }
+
+/* Subregiones: color suave + borde blanco */
+.sub { cursor: pointer; transition: opacity .5s ease; }
+.sub-relleno { fill-opacity: .32; stroke: #fff; stroke-width: 2.2; vector-effect: non-scaling-stroke; transition: fill-opacity .3s; }
+.sub-mpios { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: .8; vector-effect: non-scaling-stroke; pointer-events: none; }
+.sub:hover .sub-relleno, .sub.encendida .sub-relleno { fill-opacity: .5; }
+#contorno { fill: none; stroke: var(--verde-oscuro); stroke-width: 2.2; vector-effect: non-scaling-stroke; pointer-events: none; opacity: .75; }
+.mapa-lienzo svg.atenuar .sub:not(.encendida) { opacity: .45; }
+
+/* Copia que "se levanta" al pasar el cursor */
+#resalte path {
+  fill-opacity: .45;
+  stroke: #fff; stroke-width: 3; vector-effect: non-scaling-stroke;
+  transform-box: fill-box; transform-origin: center;
+  filter: url(#sombra);
+  animation: levantar .35s cubic-bezier(.2, .9, .3, 1.3) forwards;
+  pointer-events: none;
+}
+@keyframes levantar { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+.etq-sub {
+  font-family: var(--titulos); font-weight: 800; fill: var(--verde-oscuro);
+  paint-order: stroke; stroke: rgba(255, 255, 255, .9); stroke-linejoin: round;
+  text-anchor: middle; pointer-events: none; transition: opacity .3s;
+}
+
+/* Modo subregión (después del clic) */
+svg.zoom .sub:not(.activa) { opacity: 0; pointer-events: none; }
+svg.zoom .sub.activa .sub-relleno { fill-opacity: .16; }
+svg.zoom .etq-sub { opacity: 0; }
+svg.zoom #contorno { opacity: 0; }
+svg.zoom .sub.activa { cursor: default; }
+.mpio { fill: transparent; stroke: rgba(8, 61, 36, .55); stroke-width: 1.2; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .2s; }
+.mpio:hover, .mpio.marcado { fill: rgba(244, 194, 27, .35); }
+.etq-mpio {
+  font-family: var(--cuerpo); font-weight: 800; fill: var(--texto);
+  paint-order: stroke; stroke: rgba(255, 255, 255, .95); stroke-linejoin: round;
+  text-anchor: middle; pointer-events: none;
+}
+.etq-mpio.sede { fill: var(--verde); }
+
+/* Puntos turísticos */
+.lugar { cursor: pointer; }
+.lugar circle { stroke: #fff; vector-effect: non-scaling-stroke; stroke-width: 2.5; }
+.lugar:hover circle.halo, .lugar.activo circle.halo { opacity: .35; }
+.lugar circle.halo { opacity: 0; transition: opacity .2s; }
+.lugar { animation: aparecer .5s ease backwards; }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+
+/* Ventanita flotante */
+.ventanita {
+  position: absolute; z-index: 5; top: 1rem; right: 1rem;
+  width: 250px;
+  background: var(--blanco);
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(8, 61, 36, .25);
+  padding: .9rem 1rem 1rem;
+  pointer-events: none;
+  opacity: 0; transform: translateY(8px) scale(.96);
+  transition: opacity .18s, transform .18s;
+  border-top: 6px solid var(--color, var(--verde));
+}
+.ventanita.visible { opacity: 1; transform: none; }
+.ventanita h4 { font-size: 1.25rem; margin: 0; color: var(--verde-oscuro); }
+.ventanita .sede { font-size: .85rem; color: var(--gris); margin-bottom: .5rem; }
+.ventanita .pista { font-size: .78rem; color: var(--gris); margin-top: .6rem; font-style: italic; }
+
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: 0; list-style: none; }
+.chips li, .chips button {
+  font: 700 .8rem var(--cuerpo);
+  background: var(--crema); color: var(--texto);
+  border: 1px solid var(--arena);
+  border-radius: 999px; padding: .2em .7em;
+}
+.chips button { cursor: pointer; }
+.chips button:hover, .chips button.marcado { background: var(--amarillo); border-color: var(--amarillo); }
+.chips .es-sede { background: var(--verde); color: var(--blanco); border-color: var(--verde); }
+
+.boton-volver {
+  position: absolute; top: 1.2rem; left: 1.2rem; z-index: 4;
+  font: 800 .95rem var(--titulos);
+  background: var(--verde); color: var(--blanco);
+  border: 0; border-radius: 999px; padding: .55em 1.2em; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(8, 61, 36, .3);
+  opacity: 0; pointer-events: none; transform: translateY(-6px);
+  transition: opacity .3s, transform .3s;
+}
+.boton-volver.visible { opacity: 1; pointer-events: auto; transform: none; }
+
+/* Panel lateral */
+.panel {
+  background: var(--blanco);
+  border-radius: 28px;
+  box-shadow: var(--sombra);
+  padding: 1.6rem;
+  max-height: calc(min(82vh, 860px) + 2rem);
+  overflow: auto;
+}
+.panel h3 { font-size: 1.7rem; color: var(--verde); margin-bottom: .2rem; }
+.panel .sub-sede { color: var(--gris); margin: 0 0 1rem; }
+.leyenda { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .5rem; }
+.leyenda button {
+  width: 100%; display: flex; align-items: center; gap: .8rem;
+  font: 700 1rem var(--cuerpo); color: var(--texto); text-align: left;
+  background: var(--crema); border: 2px solid transparent; border-radius: 14px;
+  padding: .7rem .9rem; cursor: pointer; transition: border-color .2s, transform .2s;
+}
+.leyenda button:hover { border-color: var(--color); transform: translateX(4px); }
+.leyenda .punto { width: 18px; height: 18px; border-radius: 6px; background: var(--color); flex: none; }
+.leyenda small { display: block; font-weight: 600; color: var(--gris); }
+
+.saludo-anteo { display: flex; gap: .8rem; align-items: flex-end; margin: 0 0 1.2rem; }
+.saludo-anteo img { width: 86px; height: 86px; object-fit: cover; object-position: 50% 15%; border-radius: 50%; background: var(--amarillo); flex: none; }
+.saludo-anteo p {
+  margin: 0; background: var(--crema); border-radius: 16px 16px 16px 4px;
+  padding: .7rem .9rem; font-size: .95rem;
+}
+.panel-foto { border-radius: 16px; aspect-ratio: 16 / 9; object-fit: cover; width: 100%; margin-bottom: 1rem; }
+.filtros { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.2rem 0 .8rem; }
+.filtros button {
+  font: 700 .82rem var(--cuerpo); border-radius: 999px; padding: .3em .9em; cursor: pointer;
+  background: var(--blanco); border: 2px solid var(--tipo, var(--arena)); color: var(--texto);
+}
+.filtros button.activo { background: var(--tipo, var(--verde)); color: var(--blanco); }
+.lista-lugares { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.lista-lugares button {
+  width: 100%; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: 14px 1fr; gap: .1rem .7rem; align-items: center;
+  background: var(--crema); border: 2px solid transparent; border-radius: 14px; padding: .65rem .8rem;
+  font: 700 .95rem var(--cuerpo); color: var(--texto);
+}
+.lista-lugares button:hover, .lista-lugares button.activo { border-color: var(--tipo); }
+.lista-lugares .bolita { width: 14px; height: 14px; border-radius: 50%; background: var(--tipo); grid-row: span 2; }
+.lista-lugares small { font-weight: 600; color: var(--gris); }
+.aviso { font-size: .8rem; color: var(--gris); background: var(--crema); border-radius: 10px; padding: .5rem .7rem; margin-top: 1rem; }
+
+/* Ficha de un lugar */
+.ficha {
+  position: absolute; z-index: 6; right: 1rem; bottom: 1rem; width: min(340px, calc(100% - 2rem));
+  background: var(--blanco); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 18px 40px rgba(8, 61, 36, .3);
+  transform: translateY(20px); opacity: 0; pointer-events: none; transition: .25s;
+}
+.ficha.visible { transform: none; opacity: 1; pointer-events: auto; }
+.ficha img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.ficha .sin-foto { aspect-ratio: 16 / 6; background: var(--tipo); display: grid; place-items: center; color: #fff; font: 800 1.1rem var(--titulos); }
+.ficha .cuerpo { padding: 1rem 1.1rem 1.2rem; }
+.ficha .tipo { font: 800 .75rem var(--cuerpo); text-transform: uppercase; letter-spacing: .06em; color: var(--tipo); }
+.ficha h4 { font-size: 1.35rem; margin: .1rem 0 .2rem; }
+.ficha p { margin: .3rem 0 .9rem; font-size: .93rem; }
+.ficha .cerrar {
+  position: absolute; top: .6rem; right: .6rem; z-index: 3;   /* por encima de la franja de color de la ficha */
+  width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; font: 800 1.35rem/1 var(--cuerpo); color: var(--verde-oscuro);
+  background: rgba(255, 255, 255, .95); box-shadow: 0 3px 10px rgba(11, 31, 58, .25); transition: transform .15s, background .15s;
+}
+.ficha .cerrar:hover { transform: scale(1.1); background: #fff; }
+.ficha .boton { font-size: .9rem; padding: .55em 1.2em; }
+
+/* Modo QR: llegó escaneando el código de una sede */
+.banner-qr { display: none; }
+body.modo-qr .banner-qr {
+  display: flex; align-items: center; gap: 1rem;
+  background: var(--amarillo); color: var(--verde-oscuro);
+  padding: .8rem 0; font-weight: 700;
+}
+.banner-qr .contenedor { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.banner-qr a { color: var(--verde-oscuro); font-size: .9rem; }
+body.modo-qr .tarjeta-sub:not(.de-qr) { display: none; }
+
+/* ---------- HUB · Tarjetas de subregión (6 tarjetas de imagen) ---------- */
+.tarjetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.tarjeta-sub {
+  background: var(--blanco); border-radius: var(--radio); overflow: hidden;
+  box-shadow: var(--sombra);
+  border-top: 8px solid var(--color);
+  transition: transform .25s, box-shadow .25s;
+  display: flex; flex-direction: column;
+}
+.tarjeta-sub:hover { transform: translateY(-6px) scale(1.015); box-shadow: 0 18px 40px rgba(8, 61, 36, .18); }
+.tarjeta-sub img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.tarjeta-sub .cuerpo { padding: 1.2rem 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .6rem; flex: 1; }
+.tarjeta-sub h3 { font-size: 1.5rem; margin: 0; color: var(--verde-oscuro); }
+.tarjeta-sub .sede { font-size: .9rem; color: var(--gris); margin: -.4rem 0 0; }
+.tarjeta-sub .boton { align-self: flex-start; margin-top: auto; font-size: .9rem; padding: .55em 1.2em; }
+
+/* ---------- HUB · Anteo (imagen + texto) ---------- */
+.anteo-bloque { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; align-items: center; }
+.anteo-bloque__img { background: radial-gradient(circle, rgba(244, 194, 27, .55) 0%, rgba(244, 194, 27, 0) 65%); border-radius: 50%; }
+.anteo-bloque__img img { width: 85%; margin: 0 auto; filter: drop-shadow(0 16px 26px rgba(8, 61, 36, .25)); }
+.anteo-bloque h2 { font-size: clamp(2rem, 4vw, 3rem); color: var(--verde); }
+.anteo-bloque p { font-size: 1.1rem; }
+
+/* ---------- HUB · Pasos del QR (3 tarjetas de texto) ---------- */
+.pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.paso { background: var(--verde); color: var(--blanco); border-radius: var(--radio); padding: 1.8rem; }
+.paso b { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--amarillo); color: var(--verde-oscuro); font: 800 1.5rem var(--titulos); margin-bottom: 1rem; }
+.paso h3 { font-size: 1.35rem; }
+.paso p { margin: 0; opacity: .92; }
+
+/* ---------- HUB · Pie de página ---------- */
+.pie { background: var(--verde-oscuro); color: rgba(255, 255, 255, .85); padding: 2.5rem 0; font-size: .88rem; }
+/* Dos columnas lado a lado (en celular pasan una debajo de la otra) */
+.pie .contenedor { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+.pie p { margin: .35rem 0 0; line-height: 1.5; }
+.pie b { color: var(--blanco); font-weight: 800; }
+.pie__col--der { text-align: right; }
+.pie a { color: var(--amarillo); }
+.pie strong { color: var(--blanco); font-family: var(--titulos); font-size: 1.1rem; }
+@media (max-width: 700px) {
+  .pie .contenedor { grid-template-columns: 1fr; gap: 1.2rem; }
+  .pie__col--der { text-align: left; }
+}
+
+/* ---------- Celular y tableta ---------- */
+@media (max-width: 960px) {
+  .mapa-app { grid-template-columns: 1fr; }
+  .panel { max-height: none; }
+  .tarjetas, .pasos { grid-template-columns: 1fr 1fr; }
+  .anteo-bloque { grid-template-columns: 1fr; text-align: center; }
+  .portada__anteo { width: 42vw; opacity: .9; }
+}
+@media (max-width: 640px) {
+  .menu { display: none; }
+  .tarjetas, .pasos { grid-template-columns: 1fr; }
+  .mapa-lienzo { padding: .4rem; border-radius: 20px; }
+  .mapa-lienzo svg { height: 70vh; }
+  .portada { min-height: 88vh; align-items: flex-start; }
+  .portada .contenedor { padding-top: 3rem; }
+  .portada__anteo { width: 62vw; right: -4vw; }
+  .ventanita { width: 220px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.sub:focus { outline: none; }
+.sub:focus-visible .sub-relleno { fill-opacity: .55; }
+.lugar circle.centro { stroke: none; }
+
+/* En modo QR la portada sobra: se entra directo al mapa de la subregión */
+body.modo-qr .portada { display: none; }
+body.modo-qr #mapa { padding-top: 2rem; }
+@media (max-width: 640px) {
+  .seccion { padding: 3rem 0; }
+}
+
+
+/* ============================================================
+   ANIMACIONES (versión 2, con el Anteo de referencia)
+   ============================================================ */
+
+/* --- Entrada del mapa: las subregiones aparecen una por una --- */
+.sub { animation: sub-entra .7s cubic-bezier(.2, .8, .3, 1.15) backwards; transform-box: fill-box; transform-origin: center; }
+.sub:nth-child(1) { animation-delay: .05s; } .sub:nth-child(2) { animation-delay: .15s; }
+.sub:nth-child(3) { animation-delay: .25s; } .sub:nth-child(4) { animation-delay: .35s; }
+.sub:nth-child(5) { animation-delay: .45s; } .sub:nth-child(6) { animation-delay: .55s; }
+@keyframes sub-entra { from { opacity: 0; transform: scale(.85); } }
+#contorno { animation: aparecer 1s .6s backwards; }
+.etq-sub { animation: etq-entra .5s backwards; }
+@keyframes etq-entra { from { opacity: 0; transform: translateY(6px); } }
+.etq-sub .etq-alias { font-weight: 700; font-style: italic; fill: #3d4a42; }
+
+/* --- Medallón de Anteo en cada sede --- */
+.pin { cursor: pointer; }
+.pin-escala {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: pin-cae .65s cubic-bezier(.2, 1.4, .4, 1) backwards;
+  transition: transform .3s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes pin-cae { 0% { opacity: 0; transform: translateY(-40%) scale(.3); } 60% { opacity: 1; } }
+.pin.activo .pin-escala, .pin:hover .pin-escala { transform: scale(1.45); }
+.pin-forma { stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; filter: url(#sombra); }
+.pin-sombra { fill: rgba(8, 61, 36, .25); }
+.pin-pulso { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pulso 2.6s ease-out infinite; pointer-events: none; }
+.pin-pulso.dos { animation-delay: 1.3s; }
+@keyframes pulso { 0% { opacity: .55; transform: scale(.4); } 100% { opacity: 0; transform: scale(3.2); } }
+.pin-tag text { fill: #fff; font-weight: 800; font-family: var(--cuerpo); text-anchor: middle; }
+.pin-tag { animation: aparecer .4s .5s backwards; }
+svg.zoom .lugar { animation-delay: .4s; }
+
+/* --- Ventanita con la cara de Anteo --- */
+.ventanita-cabeza { display: flex; align-items: center; gap: .6rem; margin-bottom: .2rem; }
+.ventanita-cabeza img { width: 46px; height: 46px; border-radius: 50%; background: var(--amarillo); border: 3px solid var(--color); flex: none; animation: saludo-cara .6s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes saludo-cara { from { transform: scale(.3) rotate(-25deg); } }
+
+/* --- Anteo saludando (portada y sección "Hola, soy Anteo") --- */
+.anteo-saluda { position: relative; }
+.anteo-saluda img {
+  transform-origin: 50% 100%;
+  animation: anteo-llega 1s cubic-bezier(.2, 1.3, .4, 1) backwards, anteo-respira 4s 1s ease-in-out infinite;
+}
+@keyframes anteo-llega { from { opacity: 0; transform: translateY(18%) scale(.85) rotate(4deg); } }
+@keyframes anteo-respira {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-2deg) translateY(-1.5%); }
+  50% { transform: rotate(0deg) translateY(0); }
+  75% { transform: rotate(1.6deg) translateY(-1%); }
+}
+.burbuja {
+  position: absolute; z-index: 2;
+  background: var(--blanco); color: var(--verde-oscuro);
+  font: 800 1.05rem/1.25 var(--titulos);
+  padding: .7rem 1rem; border-radius: 18px 18px 18px 4px;
+  box-shadow: 0 10px 24px rgba(8, 61, 36, .25);
+  animation: burbuja 4s 1.1s ease-in-out infinite, burbuja-entra .5s 1s cubic-bezier(.2, 1.4, .4, 1) backwards;
+  max-width: 220px;
+}
+@keyframes burbuja-entra { from { opacity: 0; transform: scale(.4) translateY(10px); } }
+@keyframes burbuja { 50% { transform: translateY(-5px); } }
+.portada__anteo { position: absolute; right: 3vw; bottom: 0; width: min(30vw, 390px); }
+.portada__anteo img { width: 100%; filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .35)); }
+/* Anteo en video (ya se mueve solo: solo lleva la entrada, sin el balanceo de la imagen fija) */
+.portada__anteo .anteo-video { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .35)); transform-origin: 50% 100%; animation: anteo-llega 1s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+.portada__anteo .anteo-video-img { animation: anteo-llega 1s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+.portada__anteo .burbuja { top: 2%; left: -38%; }
+.anteo-bloque__img { position: relative; }
+.anteo-bloque__img .burbuja { top: 4%; right: 2%; }
+
+/* --- Tarjetas: Anteo se asoma por la esquina de la foto (Hub también lo permite) --- */
+.tarjeta-sub .foto { position: relative; overflow: hidden; }
+.tarjeta-sub .foto .asoma {
+  position: absolute; right: -78px; bottom: -34px; width: 190px; height: auto;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .3));
+  transform: scaleX(-1) translateX(-110%); transition: transform .45s cubic-bezier(.2, 1.3, .4, 1);
+}
+.tarjeta-sub:hover .foto .asoma { transform: scaleX(-1) translateX(0); }
+.tarjeta-sub .foto > img:first-child { transition: transform .6s; }
+.tarjeta-sub:hover .foto > img:first-child { transform: scale(1.06); }
+
+/* --- Panel: Anteo saluda cada vez que cambias de subregión --- */
+.saludo-anteo img { animation: saludo-cara .6s cubic-bezier(.2, 1.4, .4, 1); object-position: 50% 30%; }
+.saludo-anteo p { animation: burbuja-entra .45s .15s cubic-bezier(.2, 1.4, .4, 1) backwards; transform-origin: 0 100%; }
+
+/* --- Aparición suave al bajar por la página --- */
+.js .revelar { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .3, 1); transition-delay: var(--retraso, 0s); }
+.js .revelar.visible { opacity: 1; transform: none; }
+
+@media (max-width: 960px) {
+  .portada__anteo { width: 40vw; }
+  .portada__anteo .burbuja { left: -20%; font-size: .9rem; }
+}
+@media (max-width: 640px) {
+  .portada__anteo { width: 55vw; right: -2vw; }
+  .portada__anteo .burbuja { left: -45%; top: 0; }
+}
+.js .tarjeta-sub.revelar.visible:hover { transform: translateY(-6px) scale(1.015); }
+
+/* --- Poses de Anteo (banco de imágenes) --- */
+.saludo-anteo img.pose { width: 104px; height: 104px; border-radius: 0; background: none; object-fit: contain; object-position: center; filter: drop-shadow(0 6px 10px rgba(8, 61, 36, .2)); }
+.lista-lugares .vacio { display: flex; align-items: center; gap: .8rem; background: var(--crema); border-radius: 14px; padding: .6rem .8rem; color: var(--gris); font-weight: 700; }
+.lista-lugares .vacio img { width: 64px; flex: none; }
+
+.poses-anteo { position: relative; aspect-ratio: 1; width: 92%; margin: 0 auto; }
+.poses-anteo img {
+  position: absolute; inset: 0; width: 100%; opacity: 0;
+  transform: translateY(14px) scale(.92); transform-origin: 50% 100%;
+  transition: opacity .45s, transform .55s cubic-bezier(.2, 1.4, .4, 1);
+  filter: drop-shadow(0 16px 26px rgba(8, 61, 36, .25));
+}
+.poses-anteo img.activa { opacity: 1; transform: none; }
+#burbuja-poses { animation: burbuja-entra .45s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+
+.paso { position: relative; overflow: visible; padding-right: 7.5rem; }
+.paso-anteo { position: absolute; right: -.6rem; bottom: -.4rem; width: 130px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .3)); transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); }
+.paso:hover .paso-anteo { transform: translateY(-6px) rotate(-3deg); }
+@media (max-width: 640px) { .paso { padding-right: 6.5rem; } .paso-anteo { width: 110px; } }
+
+/* ============================================================
+   v2 · Tercer nivel: municipio con sus hoteles y restaurantes
+   ============================================================ */
+#capa-mpios, #capa-etiquetas, #capa-anteos, #capa-lugares, #resalte { transition: opacity .45s ease; }
+svg.zoom-mpio .sub,
+svg.zoom-mpio #contorno,
+svg.zoom-mpio #capa-mpios,
+svg.zoom-mpio #capa-etiquetas,
+svg.zoom-mpio #capa-anteos,
+svg.zoom-mpio #capa-lugares { opacity: 0 !important; pointer-events: none; }
+
+/* El municipio queda solo, como una isla que se levanta */
+.mpio-foco {
+  fill-opacity: .2; stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round;
+  transform-box: fill-box; transform-origin: center;
+  animation: isla-sube .7s cubic-bezier(.2, 1.1, .3, 1) backwards;
+}
+@keyframes isla-sube { from { opacity: 0; transform: scale(.94); } }
+
+.casco circle { fill: var(--verde-oscuro); stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.casco text {
+  font-family: var(--titulos); font-weight: 800; fill: var(--verde-oscuro); text-anchor: middle;
+  paint-order: stroke; stroke: rgba(255, 255, 255, .95); stroke-linejoin: round; pointer-events: none;
+}
+
+/* Marcadores de hotel y restaurante */
+.negocio { cursor: pointer; outline: none; }
+.neg-sombra { fill: rgba(11, 31, 58, .28); }
+.neg-escala {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  transition: transform .28s cubic-bezier(.2, 1.5, .4, 1);
+  animation: neg-cae .6s cubic-bezier(.2, 1.4, .4, 1) backwards;
+}
+.neg-escala.listo { animation: none; }
+@keyframes neg-cae { from { transform: scale(0); opacity: 0; } }
+.negocio:hover .neg-escala, .negocio:focus-visible .neg-escala, .negocio.activo .neg-escala { transform: scale(1.2); }
+.neg-cuerpo { stroke: #fff; stroke-width: 2.4; vector-effect: non-scaling-stroke; filter: url(#sombra-neg); }
+.neg-brillo { fill: #fff; opacity: .28; pointer-events: none; }
+.neg-disco { fill: #fff; }
+.negocio--hotel { --acento: #f4c21b; }
+.negocio--restaurante { --acento: #f4a62a; }
+.neg-lineas line { stroke: rgba(11, 31, 58, .45); stroke-width: 1.3; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.neg-ancla { fill: #0b1f3a; stroke: #fff; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.neg-etq { opacity: 0; pointer-events: none; transition: opacity .18s; }
+.negocio:hover .neg-etq, .negocio:focus-visible .neg-etq, .negocio.activo .neg-etq { opacity: 1; }
+.neg-etq rect { fill: #0b1f3a; fill-opacity: .9; }
+.neg-etq text { fill: #fff; font-family: var(--cuerpo); font-weight: 800; text-anchor: middle; }
+
+/* Insignia: círculo con degradado y el dibujo en blanco */
+.insignia {
+  width: var(--tam); height: var(--tam); border-radius: 50%; flex: none;
+  display: inline-grid; place-items: center; color: #fff;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .14), inset 0 2px 0 rgba(255, 255, 255, .25), 0 3px 8px rgba(11, 31, 58, .22);
+}
+.insignia svg { width: 66%; height: 66%; overflow: visible; }
+.insignia--hotel { background: linear-gradient(160deg, #6f82f0, #2d3d9e); --acento: #f4c21b; }
+.insignia--restaurante { background: linear-gradient(160deg, #f7a948, #c8402a); --acento: #ffe2a0; }
+
+/* Leyenda flotante del mapa */
+.leyenda-neg {
+  position: absolute; z-index: 4; left: 1.2rem; bottom: 1.2rem;
+  display: flex; gap: .5rem; flex-wrap: wrap;
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .3s, transform .3s;
+}
+.leyenda-neg.visible { opacity: 1; transform: none; }
+.leyenda-neg > span {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: rgba(255, 255, 255, .94); border-radius: 999px; padding: .25rem .8rem .25rem .3rem;
+  font: 800 .82rem var(--cuerpo); color: var(--texto); box-shadow: 0 4px 14px rgba(8, 61, 36, .15);
+}
+
+/* Panel del municipio */
+.etiqueta-mpio {
+  display: inline-block; font: 800 .72rem var(--cuerpo); text-transform: uppercase; letter-spacing: .06em;
+  color: var(--color); background: color-mix(in srgb, var(--color) 14%, #fff); border-radius: 999px; padding: .25em .8em;
+}
+.panel .etiqueta-mpio + h3 { margin-top: .35rem; }
+.contadores { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .4rem 0 1rem; }
+.contadores button {
+  display: flex; align-items: center; gap: .6rem; text-align: left; cursor: pointer;
+  background: var(--crema); border: 2px solid transparent; border-radius: 16px; padding: .6rem .7rem;
+  font: 700 .85rem var(--cuerpo); color: var(--gris); transition: border-color .2s, transform .2s, background .2s;
+}
+.contadores button b { display: block; font: 800 1.5rem/1 var(--titulos); color: var(--tipo); }
+.contadores button:hover { transform: translateY(-2px); border-color: var(--tipo); }
+.contadores button.activo { background: #fff; border-color: var(--tipo); box-shadow: 0 6px 16px rgba(11, 31, 58, .12); }
+.lista-negocios button { grid-template-columns: auto 1fr; }
+.lista-negocios .insignia { grid-row: span 2; }
+.pista-mpio { display: flex; align-items: center; gap: .35rem; font-size: .85rem; font-weight: 700; color: var(--gris); margin: .8rem 0 0; }
+.pista-mpio .insignia + .insignia { margin-left: -.55rem; }
+
+/* Ficha de hotel o restaurante */
+.ficha-cabeza {
+  height: 104px; display: grid; place-items: center; position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 120%, rgba(255, 255, 255, .22) 0 34px, transparent 35px),
+    radial-gradient(circle at 88% -10%, rgba(255, 255, 255, .18) 0 46px, transparent 47px),
+    radial-gradient(rgba(255, 255, 255, .16) 1.4px, transparent 1.6px) 0 0 / 14px 14px;
+}
+.ficha-cabeza--hotel { background-color: #3f51c4; }
+.ficha-cabeza--restaurante { background-color: #e0612f; }
+.ficha-cabeza .insignia { box-shadow: 0 0 0 5px rgba(255, 255, 255, .9), 0 10px 22px rgba(0, 0, 0, .25); animation: saludo-cara .6s cubic-bezier(.2, 1.4, .4, 1); }
+.ficha-sub { font-weight: 800; color: var(--tipo); font-size: .9rem; margin-bottom: .2rem; }
+.ficha-datos { list-style: none; padding: 0; margin: .4rem 0 .8rem; display: grid; gap: .35rem; font-size: .9rem; }
+.ficha-datos li { display: grid; grid-template-columns: 78px 1fr; gap: .5rem; }
+.ficha-datos span { font-weight: 800; color: var(--gris); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; padding-top: .1rem; }
+.ficha-datos a { color: var(--tipo); font-weight: 700; word-break: break-all; }
+.ficha-aprox { font-size: .82rem; font-weight: 700; color: #8a6a00; background: #fff6d6; border-radius: 10px; padding: .45rem .7rem; margin-bottom: .8rem; }
+.ficha-fuente { font-size: .75rem; color: var(--gris); margin-top: .7rem; }
+.ficha-fuente a { color: var(--gris); }
+
+/* ============================================================
+   v3 · Municipios vecinos, grupos de marcadores y lista emergente
+   ============================================================ */
+#capa-vecinos { animation: aparecer .6s ease; }
+.vecino-relleno { fill-opacity: .13; stroke: #fff; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: fill-opacity .2s; }
+.vecino--externo .vecino-relleno { fill-opacity: .1; }
+.vecino--venezuela .vecino-relleno { fill-opacity: .14; stroke-dasharray: 5 4; stroke: rgba(255, 255, 255, .9); }
+.vecino--nds { cursor: pointer; outline: none; }
+.vecino--nds:hover .vecino-relleno, .vecino--nds:focus-visible .vecino-relleno { fill-opacity: .3; }
+.etq-vecino {
+  font-family: var(--cuerpo); font-weight: 800; fill: rgba(30, 43, 36, .5); text-anchor: middle;
+  paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-linejoin: round; pointer-events: none;
+  animation: aparecer .5s ease backwards;
+}
+.etq-vecino .linea2 { font-weight: 700; font-size: .82em; fill: rgba(30, 43, 36, .4); }
+
+/* Grupo de marcadores: círculo blanco con el número y un anillo hotel/restaurante */
+.grupo-neg { cursor: pointer; outline: none; }
+.grupo-escala { transform-origin: 50% 50%; }
+.grupo-halo { fill: rgba(255, 255, 255, .55); stroke: rgba(11, 31, 58, .12); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.grupo-fondo { fill: #fff; filter: url(#sombra-neg); }
+.grupo-num { font-family: var(--titulos); font-weight: 800; fill: #0b1f3a; text-anchor: middle; }
+.grupo-neg:hover .neg-escala, .grupo-neg:focus-visible .neg-escala { transform: scale(1.15); }
+.grupo-neg:hover .neg-etq, .grupo-neg:focus-visible .neg-etq { opacity: 1; }
+
+/* Lista emergente de un grupo que no se puede separar */
+.grupo-pop {
+  position: absolute; z-index: 6; top: 4.4rem; right: 1rem; width: min(300px, calc(100% - 2rem));
+  max-height: calc(100% - 6rem); overflow: auto;
+  background: #fff; border-radius: 18px; box-shadow: 0 18px 40px rgba(8, 61, 36, .3);
+  padding: 1rem 1rem .8rem;
+  opacity: 0; transform: translateY(10px); pointer-events: none; transition: .22s;
+}
+.grupo-pop.visible { opacity: 1; transform: none; pointer-events: auto; }
+.grupo-pop h4 { font-size: 1.2rem; margin: 0 2rem .1rem 0; color: var(--verde-oscuro); }
+.grupo-pop p { font-size: .82rem; color: var(--gris); margin: 0 0 .6rem; }
+.grupo-pop ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.grupo-pop ul button {
+  width: 100%; display: flex; align-items: center; gap: .6rem; text-align: left; cursor: pointer;
+  background: var(--crema); border: 2px solid transparent; border-radius: 12px; padding: .45rem .55rem;
+  font: 700 .88rem var(--cuerpo); color: var(--texto);
+}
+.grupo-pop ul button:hover { border-color: var(--arena); background: #fff; }
+.grupo-pop small { display: block; font-weight: 600; color: var(--gris); font-size: .76rem; }
+.grupo-pop .cerrar { position: absolute; top: .6rem; right: .6rem; width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--crema); font-size: 1.1rem; cursor: pointer; }
+.ficha { z-index: 7; }
+
+/* ============================================================
+   v3 · Mapa real del municipio (MapLibre + OpenStreetMap)
+   ============================================================ */
+.mapa-real {
+  position: absolute; inset: 1rem; z-index: 2; border-radius: 20px; overflow: hidden;
+  opacity: 0; pointer-events: none; transition: opacity .55s ease;
+  background: #f5f0e3;
+}
+.mapa-real.visible { opacity: 1; pointer-events: auto; }
+.mapa-lienzo svg { transition: opacity .55s ease; }
+.mapa-lienzo svg.bajo-mapa { opacity: 0; pointer-events: none; }
+.mapa-real .maplibregl-canvas { outline: none; }
+
+/* Controles de MapLibre con el estilo de la página */
+.mapa-real .maplibregl-ctrl-group { border-radius: 14px; box-shadow: 0 6px 18px rgba(8, 61, 36, .18); overflow: hidden; }
+.mapa-real .maplibregl-ctrl-group button { width: 36px; height: 36px; }
+.mapa-real .maplibregl-ctrl-scale { border-color: var(--verde-oscuro); color: var(--verde-oscuro); background: rgba(255, 255, 255, .85); font: 700 11px var(--cuerpo); }
+.mapa-real .maplibregl-ctrl-attrib { font: 600 11px var(--cuerpo); }
+.mapa-real .maplibregl-cooperative-gesture-screen { font: 800 1.05rem var(--titulos); background: rgba(8, 61, 36, .55); }
+
+/* Marcador de hotel o restaurante */
+.pin-real {
+  position: relative; display: block; width: 34px; height: 53px; padding: 0; border: 0; background: none; cursor: pointer;
+  filter: drop-shadow(0 3px 3px rgba(11, 31, 58, .35));
+  animation: pin-cae .5s cubic-bezier(.2, 1.4, .4, 1) backwards;
+}
+.pin-real svg { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 95%; transition: transform .25s cubic-bezier(.2, 1.5, .4, 1); }
+.pin-real:hover svg, .pin-real:focus-visible svg, .pin-real.activo svg { transform: scale(1.22); }
+.pin-real:hover, .pin-real:focus-visible, .pin-real.activo, .grupo-real:hover { z-index: 3; }
+.pin-real--hotel { --acento: #f4c21b; }
+.pin-real--restaurante { --acento: #f4a62a; }
+.pin-real-sombra { fill: rgba(11, 31, 58, .3); }
+@keyframes pin-cae { from { opacity: 0; transform: translateY(-14px); } }
+
+/* Grupo: anillo azul (hoteles) y coral (restaurantes) con el número */
+.grupo-real {
+  position: relative; width: var(--tam); height: var(--tam); border-radius: 50%; border: 0; padding: 5px; cursor: pointer;
+  background: conic-gradient(#4a5fd6 0 var(--h), #e0612f var(--h) 100%);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .75), 0 6px 14px rgba(11, 31, 58, .3);
+  transition: transform .25s cubic-bezier(.2, 1.5, .4, 1);
+  animation: pin-cae .5s cubic-bezier(.2, 1.4, .4, 1) backwards;
+}
+.grupo-real:hover, .grupo-real:focus-visible { transform: scale(1.12); }
+.grupo-real-num {
+  display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #fff;
+  font: 800 1rem/1 var(--titulos); color: #0b1f3a;
+}
+
+/* Nombre al pasar el cursor */
+.etq-real {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .18s;
+  background: rgba(11, 31, 58, .9); color: #fff; font: 800 .78rem var(--cuerpo); padding: .3em .8em; border-radius: 999px;
+}
+.pin-real:hover .etq-real, .pin-real:focus-visible .etq-real, .pin-real.activo .etq-real,
+.grupo-real:hover .etq-real, .grupo-real:focus-visible .etq-real { opacity: 1; }
+.grupo-real .etq-real { bottom: calc(100% + 10px); }
+
+/* ============================================================
+   v5 · Buscador, "Cerca de mí", fichas completas y rutas
+   ============================================================ */
+.barra-mapa { display: flex; gap: .8rem; align-items: stretch; margin: 0 0 1.2rem; position: relative; z-index: 20; }
+.buscador { position: relative; flex: 1; }
+.buscador .lupa { position: absolute; left: 1.1rem; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); fill: none; stroke: var(--verde); stroke-width: 2.6; stroke-linecap: round; pointer-events: none; }
+.buscador input {
+  width: 100%; height: 100%; min-height: 54px; box-sizing: border-box;
+  font: 700 1.02rem var(--cuerpo); color: var(--texto);
+  background: var(--blanco); border: 2px solid transparent; border-radius: 999px; padding: .8rem 1.2rem .8rem 3.2rem;
+  box-shadow: var(--sombra); outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.buscador input::placeholder { color: #8b958f; font-weight: 600; }
+.buscador input:focus { border-color: var(--amarillo); box-shadow: 0 0 0 5px rgba(244, 194, 27, .25), var(--sombra); }
+.buscador.abierto input { border-radius: 26px 26px 0 0; }
+.resultados {
+  position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: .4rem; list-style: none; display: none;
+  background: var(--blanco); border-radius: 0 0 22px 22px; box-shadow: 0 18px 36px rgba(8, 61, 36, .2); max-height: 60vh; overflow: auto;
+  border: 2px solid var(--amarillo); border-top: 1px solid var(--arena);
+}
+.buscador.abierto .resultados { display: block; }
+.resultados li { display: flex; align-items: center; gap: .75rem; padding: .55rem .7rem; border-radius: 14px; cursor: pointer; }
+.resultados li.marcado, .resultados li[data-i]:hover { background: var(--crema); }
+.resultados .res-titulo { display: block; font-weight: 700; color: var(--texto); }
+.resultados .res-titulo b { color: var(--verde); font-weight: 900; }
+.resultados small { display: block; color: var(--gris); font-weight: 600; font-size: .8rem; }
+.res-punto { width: 32px; height: 32px; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--color) 20%, #fff); box-shadow: inset 0 0 0 7px var(--color); }
+.res-punto--sub { border-radius: 10px; box-shadow: none; background: var(--color); }
+.resultados .res-vacio { color: var(--gris); font-weight: 600; cursor: default; }
+
+.boton-ubicacion {
+  display: inline-flex; align-items: center; gap: .5rem; flex: none;
+  font: 800 1rem var(--titulos); color: var(--blanco); background: var(--verde);
+  border: 0; border-radius: 999px; padding: 0 1.4rem 0 1.1rem; cursor: pointer;
+  box-shadow: 0 6px 0 var(--verde-oscuro); transition: transform .15s, box-shadow .15s, background .2s;
+}
+.boton-ubicacion:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--verde-oscuro); }
+.boton-ubicacion svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+.boton-ubicacion.activa { background: #2563eb; box-shadow: 0 6px 0 #1a46a8; }
+.boton-ubicacion.activa svg { fill: rgba(255, 255, 255, .3); }
+.boton-ubicacion.buscando svg { animation: latido 1s ease-in-out infinite; }
+@keyframes latido { 50% { transform: scale(.8); opacity: .6; } }
+
+/* Aviso corto sobre el mapa */
+.aviso-mapa {
+  position: absolute; z-index: 9; left: 50%; top: 1.2rem; transform: translate(-50%, -10px); width: max-content; max-width: calc(100% - 2.4rem);
+  background: rgba(11, 31, 58, .92); color: #fff; font: 700 .9rem var(--cuerpo); padding: .6rem 1.1rem; border-radius: 16px; text-align: center;
+  box-shadow: 0 10px 26px rgba(11, 31, 58, .3); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s;
+}
+.aviso-mapa.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* Ficha: estado del horario, distancia, redes y botones */
+.ficha { max-height: calc(100% - 2rem); overflow: auto; }
+.ficha-foto { position: relative; }
+.ficha-foto img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.ficha-foto .insignia { position: absolute; left: .9rem; bottom: -20px; box-shadow: 0 0 0 4px #fff, 0 6px 14px rgba(0, 0, 0, .25); }
+.ficha-foto + .cuerpo { padding-top: 1.5rem; }
+.ficha-estados { display: flex; flex-wrap: wrap; gap: .35rem; margin: .35rem 0 .2rem; }
+.ficha-estados:empty { display: none; }
+.estado-hora, .estado-dist { font: 800 .78rem var(--cuerpo); border-radius: 999px; padding: .25em .75em; }
+.estado-hora.abierto { color: #13703d; background: #dcf3e4; }
+.estado-hora.cerrado { color: #a5362b; background: #fbe3df; }
+.estado-hora::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: .4em; vertical-align: 1px; }
+.estado-dist { color: #1d4fbf; background: #e2ebff; }
+.ficha-datos .tels { display: flex; flex-direction: column; gap: .1rem; font-size: inherit; text-transform: none; letter-spacing: 0; color: inherit; font-weight: 400; padding: 0; }
+.ficha-redes { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .9rem; }
+.red { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; font: 800 .8rem var(--cuerpo); color: #fff; border-radius: 999px; padding: .35em .85em .35em .5em; transition: transform .15s, filter .15s; }
+.red:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.red svg { width: 18px; height: 18px; }
+.red--whatsapp { background: #1fa855; }
+.red--facebook { background: #1877f2; }
+.red--instagram { background: linear-gradient(45deg, #f5a623, #e1306c 50%, #833ab4); }
+.red--correo { background: var(--gris); }
+.ficha-acciones { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.ficha-acciones .boton { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; padding: .55em 1.1em; }
+.ficha-acciones .boton svg { width: 18px; height: 18px; }
+.ficha-acciones .boton-compartir { color: var(--verde-oscuro); }
+.ficha-acciones .boton-compartir.hecho { background: #dcf3e4; box-shadow: 0 6px 0 #a9d9b9; }
+
+/* Panel: tipo de comida, orden y distancia en la lista */
+.filtro-cocina, .orden-lista { margin: -.2rem 0 .8rem; }
+.filtro-cocina:empty, .orden-lista:empty { display: none; }
+.filtro-titulo { display: block; font: 800 .72rem var(--cuerpo); text-transform: uppercase; letter-spacing: .06em; color: var(--gris); margin-bottom: .35rem; }
+.filtro-cocina .filtros, .orden-lista .filtros { margin: 0; }
+.filtros button small { font-weight: 800; opacity: .65; margin-left: .15em; }
+.orden-lista .filtros button { --tipo: #2563eb; }
+.lista-negocios button { grid-template-columns: auto 1fr auto; }
+.lista-negocios button > span:not(.insignia), .lista-negocios button > small { grid-column: 2; }
+.lista-negocios .dist { grid-row: span 2; grid-column: 3; align-self: center; font: 800 .78rem var(--cuerpo); font-style: normal; color: #1d4fbf; background: #e2ebff; border-radius: 999px; padding: .2em .6em; white-space: nowrap; }
+.lista-negocios i { font-style: normal; font-weight: 800; }
+.lista-negocios i.abierto { color: #13703d; }
+.lista-negocios i.cerrado { color: #a5362b; }
+
+/* Punto azul: en el mapa real y en el croquis */
+.punto-yo { position: relative; width: 22px; height: 22px; pointer-events: none; }
+.punto-yo-centro { position: absolute; inset: 3px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(11, 31, 58, .4); }
+.punto-yo-halo { position: absolute; left: 50%; top: 50%; width: var(--precision, 40px); height: var(--precision, 40px); transform: translate(-50%, -50%); border-radius: 50%; background: rgba(37, 99, 235, .18); animation: yo-pulso 2.2s ease-out infinite; }
+@keyframes yo-pulso { 0% { transform: translate(-50%, -50%) scale(.6); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
+.yo-croquis { pointer-events: none; }
+.yo-croquis .yo-halo { fill: rgba(37, 99, 235, .22); }
+.yo-croquis .yo-centro { fill: #2563eb; stroke: #fff; }
+.mapa-real .ctrl-yo svg { width: 20px; height: 20px; fill: #2563eb; stroke: #2563eb; stroke-width: 2; stroke-linecap: round; }
+.mapa-real .ctrl-yo svg circle:last-child { fill: none; }
+
+/* Tarjeta de la ruta */
+.tarjeta-ruta {
+  position: absolute; z-index: 7; top: 1.2rem; right: 1.2rem; width: min(330px, calc(100% - 2.4rem));
+  background: var(--blanco); border-radius: 22px; padding: 1rem 1rem .8rem; box-shadow: 0 18px 40px rgba(8, 61, 36, .3);
+  opacity: 0; transform: translateY(-10px); pointer-events: none; transition: opacity .25s, transform .25s;
+}
+.tarjeta-ruta.visible { opacity: 1; transform: none; pointer-events: auto; }
+.tarjeta-ruta .cerrar { position: absolute; top: .55rem; right: .55rem; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--crema); font: 800 1.2rem/1 var(--cuerpo); color: var(--verde-oscuro); cursor: pointer; }
+.ruta-destino { display: flex; align-items: center; gap: .6rem; padding-right: 2.2rem; }
+.ruta-destino small { display: block; font: 800 .7rem var(--cuerpo); text-transform: uppercase; letter-spacing: .06em; color: var(--gris); }
+.ruta-destino b { font: 800 1.05rem/1.2 var(--titulos); color: var(--verde-oscuro); }
+.ruta-modos { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin: .8rem 0 .7rem; }
+.ruta-modos button {
+  display: flex; align-items: center; gap: .45rem; text-align: left; cursor: pointer;
+  background: var(--crema); border: 2px solid transparent; border-radius: 14px; padding: .5rem .55rem; color: var(--gris); transition: border-color .2s, background .2s;
+}
+.ruta-modos button svg { width: 24px; height: 24px; flex: none; }
+.ruta-modos button b { display: block; font: 800 1.05rem/1.1 var(--titulos); color: var(--texto); }
+.ruta-modos button small { display: block; font: 700 .72rem var(--cuerpo); }
+.ruta-modos button.activo { background: #e2ebff; border-color: #2563eb; color: #2563eb; }
+.ruta-viaje { display: flex; gap: .45rem; }
+.ruta-viaje .boton { flex: 1; text-align: center; font-size: .88rem; padding: .55em .8em; }
+.ruta-viaje .boton--waze { flex: none; background: #33ccff; box-shadow: 0 6px 0 #1a9cc9; color: #06364a; }
+.ruta-nota { font-size: .72rem; color: var(--gris); margin: .7rem 0 0; }
+.ruta-espera, .ruta-error { font-weight: 700; color: var(--gris); margin: .9rem 0 .4rem; display: flex; align-items: center; gap: .6rem; }
+.ruta-error { color: #a5362b; display: block; }
+.ruta-error + .ruta-viaje { margin-top: .6rem; }
+.girando { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #cfdcf9; border-top-color: #2563eb; animation: girar .8s linear infinite; flex: none; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+@media (max-width: 640px) {
+  .barra-mapa { flex-direction: column; gap: .6rem; }
+  .boton-ubicacion { justify-content: center; min-height: 48px; }
+  .buscador input { min-height: 50px; font-size: 1rem; }
+  .tarjeta-ruta { top: auto; bottom: .6rem; right: .6rem; left: .6rem; width: auto; padding: .8rem .8rem .6rem; }
+  .ruta-nota { display: none; }
+  .aviso-mapa { top: 3.8rem; }
+}
+/* Bandera de llegada de la ruta */
+.meta-ruta { width: 34px; height: 34px; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(11, 31, 58, .35)); z-index: 2; }
+.meta-ruta svg { width: 100%; height: 100%; fill: #2563eb; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.meta-ruta svg path:first-child { fill: none; stroke: #0b1f3a; stroke-width: 2.4; }
+/* Marcar el punto de salida en el mapa */
+.mapa-real.eligiendo .maplibregl-canvas-container, .mapa-real.eligiendo .maplibregl-canvas { cursor: crosshair; }
+.mapa-real.eligiendo::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  box-shadow: inset 0 0 0 4px #2563eb; border-radius: inherit; animation: marco-guia 1.4s ease-in-out infinite;
+}
+@keyframes marco-guia { 50% { opacity: .35; }
+}
+.punto-guia { width: 18px; height: 18px; flex: none; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, .3); animation: latido 1.2s ease-in-out infinite; }
+.ruta-alterna { font-size: .85rem; font-weight: 700; color: var(--texto); margin: .2rem 0 .5rem; }
+.ruta-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .55rem; font-size: .78rem; color: var(--gris); font-weight: 700; }
+.enlace-boton { border: 0; background: none; padding: 0; cursor: pointer; font: 800 .8rem var(--cuerpo); color: #2563eb; text-decoration: underline; text-underline-offset: 2px; }
+.ruta-viaje button.boton { font-family: var(--titulos); }
+.ruta-error { margin-bottom: .2rem; }
+.ruta-ayuda { font-size: .78rem; color: var(--gris); margin: 0 0 .6rem; }
+@media (max-width: 640px) { .tarjeta-ruta { max-height: 70%; overflow: auto; } }
+/* Invitación a usar la ubicación (panel) */
+.sugerencia {
+  display: grid; grid-template-columns: auto 1fr; gap: .35rem .6rem; align-items: center;
+  background: #e8f0ff; border: 2px solid #c9d9fb; border-radius: 16px; padding: .7rem .8rem; margin: 0 0 1rem;
+  font-size: .88rem; font-weight: 700; color: #1d3f8f;
+}
+.sugerencia svg { width: 26px; height: 26px; fill: rgba(37, 99, 235, .15); stroke: #2563eb; stroke-width: 2; }
+.sugerencia .boton { grid-column: 1 / -1; justify-self: start; font-size: .88rem; padding: .5em 1.1em; background: #2563eb; color: #fff; box-shadow: 0 5px 0 #1a46a8; }
+.sugerencia--bloqueada { display: block; background: #fff6e0; border-color: #f3dfa6; color: #7a5a00; }
+.sugerencia--bloqueada b { display: block; margin-bottom: .2rem; }
+.sugerencia--bloqueada span { font-weight: 600; font-size: .8rem; }
+.panel .sugerencia + * { margin-top: 0; }
