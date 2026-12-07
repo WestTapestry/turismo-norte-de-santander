@@ -3,12 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Idioma (español / inglés): va primero para que la traducción no se note -->
+  <script src="idioma.js"></script>
   <title>Norte de Santander · Turismo por subregiones</title>
   <meta name="description" content="Mapa interactivo de las 6 subregiones turísticas de Norte de Santander.">
   <link rel="icon" type="image/webp" href="../multimedia/anteo_cara.webp">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, X…). Si la página cambia de dirección, cambiar aquí la dirección completa -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Norte de Santander · Turismo por subregiones">
+  <meta property="og:title" content="Descubre Norte de Santander, subregión por subregión">
+  <meta property="og:description" content="Mapa turístico con Anteo: dónde dormir, dónde comer, qué tienes cerca y cómo llegar en los 40 municipios.">
+  <meta property="og:url" content="https://westtapestry.github.io/turismo-norte-de-santander/html/index.html">
+  <meta property="og:image" content="https://westtapestry.github.io/turismo-norte-de-santander/multimedia/tarjeta-compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Anteo, el oso de anteojos, saluda junto a Los Estoraques: Descubre Norte de Santander, subregión por subregión">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0e5c36">
+  <link rel="stylesheet" href="../fuentes/fuentes.css">
   <!-- Mapa real del municipio: MapLibre 5.24.1 (código abierto, copia local en lib/) + calles de OpenStreetMap (copia local en mapa-base/) -->
   <link rel="stylesheet" href="lib/maplibre-gl.css">
   <link rel="stylesheet" href="../estilos.css">
@@ -36,6 +50,7 @@
         <a href="#anteo">Anteo</a>
         <a href="#qr">Códigos QR</a>
       </nav>
+      <button class="boton-idioma" id="boton-idioma" type="button" aria-label="Switch to English"><span data-idioma="es">ES</span><span data-idioma="en">EN</span></button>
     </div>
   </header>
 
@@ -44,7 +59,7 @@
     <div class="contenedor">
       <span class="etiqueta">6 subregiones · 40 municipios</span>
       <h1>Descubre Norte de Santander, <em>subregión por subregión</em></h1>
-      <p>Pasa el cursor por el mapa, elige una subregión y encuentra los lugares turísticos, comerciales y gastronómicos de cada municipio.</p>
+      <p>Elige una subregión y un municipio: encuentra dónde dormir y dónde comer, mira qué tienes cerca y cómo llegar.</p>
       <a class="boton" href="#mapa">Explorar el mapa</a>
     </div>
     <div class="portada__anteo anteo-saluda">
@@ -89,6 +104,8 @@
           <div class="tarjeta-ruta" id="tarjeta-ruta" aria-live="polite"></div>
           <div class="aviso-mapa" id="aviso-mapa" role="status"></div>
         </div>
+        <!-- Solo en celular: el mapa ocupa casi toda la pantalla; este botón lleva a la lista de abajo -->
+        <button class="ir-lista" id="ir-lista" type="button"><span id="ir-lista-texto">Ver la lista</span> <b aria-hidden="true">↓</b></button>
         <aside class="panel" id="panel"></aside>
       </div>
     </div>
@@ -155,12 +172,26 @@
         <p>Diseño y desarrollo web: <b class="pie__autor">Jorge Andres Herrera Aguirre</b></p>
         <p>Límites municipales: Marco Geoestadístico Nacional, DANE (2020), vía geoBoundaries.</p>
         <p>Mapa de calles: © OpenStreetMap · OpenMapTiles · OpenFreeMap. Rutas: servicio de OpenStreetMap (FOSSGIS).</p>
+        <p><a href="#privacidad" id="abrir-privacidad">Aviso de privacidad</a></p>
       </div>
     </div>
   </footer>
 
+  <!-- Aviso de privacidad (Ley 1581 de 2012) -->
+  <dialog class="privacidad" id="privacidad" aria-labelledby="privacidad-titulo">
+    <button class="cerrar" type="button" aria-label="Cerrar">×</button>
+    <h2 id="privacidad-titulo">Aviso de privacidad</h2>
+    <p>Esta página no pide registro, no usa cookies de seguimiento ni guarda datos personales.</p>
+    <h3>Tu ubicación</h3>
+    <p>Solo se usa si tú lo permites (botón «Cerca de mí» o «Cómo llegar») y únicamente dentro de tu navegador, para mostrarte el punto azul, la distancia a cada lugar y el camino. No se guarda ni se envía a la Gobernación.</p>
+    <p>Al pedir una ruta, el punto de salida y el de llegada se envían al servicio público de rutas de OpenStreetMap (FOSSGIS, Alemania) solo para calcular el camino. Si eliges «Iniciar viaje», se abre Google Maps o Waze, que tienen sus propias políticas.</p>
+    <h3>Lo que se guarda en tu equipo</h3>
+    <p>Solo el idioma que elijas (español o inglés), para recordarlo en tu próxima visita. Puedes borrarlo limpiando los datos del sitio en tu navegador.</p>
+    <h3>Responsable</h3>
+    <p>Secretaría de Turismo de Norte de Santander. Tratamiento de datos conforme a la Ley 1581 de 2012 de protección de datos personales.</p>
+  </dialog>
+
   <script src="datos-mapa.js"></script>
-  <script src="datos-lugares.js"></script>
   <script src="datos-limites-indice.js"></script>
   <script src="datos-hospedaje-comida.js"></script>
   <script src="iconos-negocios.js"></script>

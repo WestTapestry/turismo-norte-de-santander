@@ -6,7 +6,7 @@
    Cuando la Secretaría tenga su capa de lugares en ArcGIS Online
    (compartida como "Todos (público)"), pega aquí su dirección, por ejemplo:
    "https://services.arcgis.com/XXXX/arcgis/rest/services/LugaresTuristicos/FeatureServer/0"
-   Mientras esté vacía, la página usa los lugares de ejemplo de datos-lugares.js. */
+   Mientras esté vacía no se muestran sitios turísticos (los de ejemplo del prototipo se quitaron de la vista). */
 const ARCGIS_URL = "";
 const MULTIMEDIA = "../multimedia/";
 
@@ -817,7 +817,7 @@ function pintarPanelMunicipio(nombre) {
     <div class="filtro-cocina" id="filtro-cocina"></div>
     <div class="orden-lista" id="orden-lista"></div>
     <ul class="lista-lugares lista-negocios" id="lista-negocios"></ul>
-    <div class="aviso">Muestra de prueba con datos de OpenStreetMap y búsquedas web (diciembre de 2026)${hayAprox ? '. Los que dicen "ubicación aproximada" no salen en el mapa porque no tienen dirección exacta' : ""}. La Secretaría de Turismo debe validarla.</div>`;
+    <div class="aviso">Datos de OpenStreetMap y fuentes públicas (diciembre de 2026)${hayAprox ? '. Los que dicen "ubicación aproximada" no salen en el mapa porque no tienen dirección exacta' : ""}. Horarios y teléfonos pueden cambiar: confírmalos antes de ir.</div>`;
   panel.querySelectorAll(".contadores button").forEach(b => b.addEventListener("click", () => {
     filtroNeg = filtroNeg === b.dataset.tipo ? null : b.dataset.tipo;
     if (filtroNeg === "Hotel") filtroCocina = null;
@@ -877,6 +877,7 @@ function pintarListaNegocios() {
       ${insigniaNegocio(n.tipo, 36)}<span>${escapar(n.nombre)}</span><small>${escapar(det)}${est ? ` · <i class="${est.abierto ? "abierto" : "cerrado"}">${est.abierto ? "Abierto" : "Cerrado"}</i>` : ""}</small>${d != null ? `<em class="dist">${textoDistancia(d)}</em>` : ""}</button></li>`;
   }).join("") : `<li class="vacio"><img src="${MULTIMEDIA}anteo_pensando.webp" alt=""><span>Mmm… aún no hay ${filtroCocina ? "restaurantes de ese tipo" : filtroNeg === "Hotel" ? "hoteles" : filtroNeg === "Restaurante" ? "restaurantes" : "lugares"} registrados aquí.</span></li>`;
   ul.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const n = NEGOCIOS_DATOS[+b.dataset.i]; abrirFichaNegocio(n); if (ficha.classList.contains("visible")) window.MapaReal?.enfocar(n); }));
+  actualizarIrLista();
   const activo = ficha.classList.contains("visible") && ficha.dataset.negocio;
   if (activo) ul.querySelector(`button[data-i="${activo}"]`)?.classList.add("activo");
 }
@@ -920,7 +921,7 @@ async function cargarLugares() {
       console.warn("ArcGIS no respondió, uso la copia de respaldo:", err);
     }
   }
-  return window.LUGARES_RESPALDO || [];
+  return [];
 }
 
 function lugaresVisibles() {
@@ -969,6 +970,27 @@ addEventListener("keydown", e => { if (e.key === "Escape") { cerrarFicha(); cerr
 svg.addEventListener("click", e => { if (!e.target.closest(".negocio, .grupo-neg, .lugar")) cerrarFicha(); });
 panel.addEventListener("click", e => { if (!e.target.closest("button, a")) cerrarFicha(); });
 
+/* ---------- Aviso de privacidad (ventana) ---------- */
+(function privacidad() {
+  const d = document.getElementById("privacidad"), abrir = document.getElementById("abrir-privacidad");
+  if (!d || !abrir) return;
+  const mostrar = () => (d.showModal ? d.showModal() : d.setAttribute("open", ""));
+  abrir.addEventListener("click", e => { e.preventDefault(); mostrar(); });
+  d.querySelector(".cerrar").addEventListener("click", () => d.close());
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });   // tocar fuera de la ventana la cierra
+  if (location.hash === "#privacidad") mostrar();
+})();
+
+/* ---------- Botón "Ver la lista ↓" (solo en celular, debajo del mapa) ---------- */
+function actualizarIrLista() {
+  const t = document.getElementById("ir-lista-texto");
+  if (!t) return;
+  if (mpioActivo) { const n = negociosVisibles().length; t.textContent = n ? `Ver la lista: ${n} ${n === 1 ? "lugar" : "lugares"}` : `Ver información de ${mpioActivo}`; }
+  else if (modo !== "general") t.textContent = `Ver los ${municipiosDe(modo).length} municipios`;
+  else t.textContent = "Ver las 6 subregiones";
+}
+document.getElementById("ir-lista")?.addEventListener("click", () => panel.scrollIntoView({ behavior: "smooth", block: "start" }));
+
 /* ---------- Panel lateral ---------- */
 function pintarPanelGeneral() {
   panel.innerHTML = `
@@ -991,6 +1013,7 @@ function pintarPanelGeneral() {
     b.addEventListener("click", () => { entrar(b.dataset.id); lienzo.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
   });
   window.Ubicacion?.refrescarSugerencia();
+  actualizarIrLista();
 }
 function resaltarLeyenda(id) {
   panel.querySelectorAll(".leyenda button").forEach(b => (b.style.borderColor = b.dataset.id === id ? "var(--color)" : ""));
@@ -1011,12 +1034,11 @@ function pintarPanelSub(id) {
     <ul class="chips">${mpios.map(m => `<li style="padding:0;border:0;background:none"><button data-nombre="${escapar(m)}" class="${m === s.sede ? "es-sede" : ""}">${escapar(m)}</button></li>`).join("")}</ul>
     <div id="sugerir-ubicacion"></div>
     <p class="pista-mpio">${insigniaNegocio("Hotel", 22)}${insigniaNegocio("Restaurante", 22)} Toca un municipio, en el mapa o aquí, para ver sus hoteles y restaurantes.</p>
-    <div class="filtros">
+    ${tiposAqui.length ? `<div class="filtros">
       <button class="${!filtroTipo ? "activo" : ""}" data-tipo="">Todos</button>
       ${tiposAqui.map(t => `<button style="--tipo:${colorTipo(t)}" class="${filtroTipo === t ? "activo" : ""}" data-tipo="${escapar(t)}">${escapar(t)}</button>`).join("")}
     </div>
-    <ul class="lista-lugares" id="lista-lugares"></ul>
-    <div class="aviso">Prototipo: los lugares son ejemplos. Se reemplazan por los que entregue la Secretaría de Turismo.</div>`;
+    <ul class="lista-lugares" id="lista-lugares"></ul>` : ""}`;
   panel.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => entrarMunicipio(b.dataset.nombre)));
   panel.querySelectorAll(".filtros button").forEach(b => b.addEventListener("click", () => {
     filtroTipo = b.dataset.tipo || null;
@@ -1027,6 +1049,7 @@ function pintarPanelSub(id) {
   }));
   pintarListaLugares();
   window.Ubicacion?.refrescarSugerencia();
+  actualizarIrLista();
 }
 function pintarListaLugares() {
   const ul = document.getElementById("lista-lugares");
