@@ -244,9 +244,28 @@ window.Rutas = (function () {
   function mostrarTarjeta(html) {
     const t = tarjeta();
     t.innerHTML = `<button class="cerrar" type="button" aria-label="Quitar la ruta">×</button>${html}`;
-    t.querySelector(".cerrar").addEventListener("click", quitar);
+    t.querySelector(".cerrar").addEventListener("click", e => { e.stopPropagation(); quitar(); });
     t.classList.add("visible");
+    ajustar();
   }
+
+  /* Si se abre la ficha de otro lugar (o la lista de un grupo) mientras hay ruta, la tarjeta se recoge
+     en una franja pequeña arriba para que nada quede encima de nada. Al cerrar la ficha, vuelve a abrirse. */
+  function ajustar() {
+    const t = tarjeta();
+    if (!t) return;
+    const tapada = !!actual && (ficha.classList.contains("visible") || document.getElementById("grupo-pop")?.classList.contains("visible"));
+    t.classList.toggle("compacta", tapada);
+  }
+  new MutationObserver(ajustar).observe(ficha, { attributes: true, attributeFilter: ["class"] });
+  const pop = document.getElementById("grupo-pop");
+  if (pop) new MutationObserver(ajustar).observe(pop, { attributes: true, attributeFilter: ["class"] });
+  // Tocar la franja recogida: se cierra la ficha y la ruta vuelve a verse completa
+  tarjeta()?.addEventListener("click", e => {
+    if (!tarjeta().classList.contains("compacta") || e.target.closest(".cerrar")) return;
+    cerrarFicha();
+    cerrarGrupo();
+  });
   const cabeza = n => `<div class="ruta-destino">${insigniaNegocio(n.tipo, 38)}<div><small>Cómo llegar a</small><b>${escapar(n.nombre)}</b></div></div>`;
 
   /* Marcar en el mapa el punto de salida */
@@ -301,6 +320,7 @@ window.Rutas = (function () {
   function pintar(encuadrar) {
     const { n, carro, pie, modo, desde } = actual, r = modo === "pie" ? pie : carro;
     mostrarTarjeta(cabeza(n) + `
+      <div class="ruta-resumen">${modo === "pie" ? ICONO_PIE : ICONO_CARRO}<b>${tiempo(r.duration)}</b><span>· ${textoDistancia(r.distance)}</span><em>Ver ruta</em></div>
       <div class="ruta-modos" role="tablist">
         <button type="button" role="tab" data-m="carro" class="${modo === "carro" ? "activo" : ""}" aria-selected="${modo === "carro"}">${ICONO_CARRO}<span><b>${tiempo(carro.duration)}</b><small>En carro · ${textoDistancia(carro.distance)}</small></span></button>
         <button type="button" role="tab" data-m="pie" class="${modo === "pie" ? "activo" : ""}" aria-selected="${modo === "pie"}">${ICONO_PIE}<span><b>${tiempo(pie.duration)}</b><small>A pie · ${textoDistancia(pie.distance)}</small></span></button>
@@ -324,7 +344,7 @@ window.Rutas = (function () {
     window.MapaReal?.cancelarEleccion();
     if (!actual) return;
     actual = null;
-    tarjeta()?.classList.remove("visible");
+    tarjeta()?.classList.remove("visible", "compacta");
     window.MapaReal?.quitarRuta();
   }
 

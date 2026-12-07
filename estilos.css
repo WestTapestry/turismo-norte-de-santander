@@ -894,3 +894,23 @@ svg.zoom-mpio #capa-lugares { opacity: 0 !important; pointer-events: none; }
 .sugerencia--bloqueada b { display: block; margin-bottom: .2rem; }
 .sugerencia--bloqueada span { font-weight: 600; font-size: .8rem; }
 .panel .sugerencia + * { margin-top: 0; }
+
+/* Tarjeta de la ruta recogida (cuando se abre otra ficha encima) */
+.tarjeta-ruta .ruta-resumen { display: none; }
+.tarjeta-ruta.compacta { cursor: pointer; padding: .45rem 2.9rem .45rem .5rem; width: auto; max-width: min(360px, calc(100% - 2.4rem)); border-radius: 999px; box-shadow: 0 8px 22px rgba(8, 61, 36, .28); }
+.tarjeta-ruta.compacta > :not(.cerrar):not(.ruta-destino):not(.ruta-resumen) { display: none; }
+.tarjeta-ruta.compacta { display: flex; align-items: center; gap: .55rem; }
+.tarjeta-ruta.compacta .ruta-destino { padding-right: 0; min-width: 0; gap: .45rem; }
+.tarjeta-ruta.compacta .ruta-destino .insignia { width: 30px !important; height: 30px !important; }
+.tarjeta-ruta.compacta .ruta-destino small { display: none; }
+.tarjeta-ruta.compacta .ruta-destino b { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 9.5rem; }
+.tarjeta-ruta.compacta .ruta-resumen { display: flex; align-items: center; gap: .25rem; flex: none; margin-left: .3rem; color: #2563eb; font: 800 .85rem var(--cuerpo); }
+.tarjeta-ruta.compacta .ruta-resumen svg { width: 18px; height: 18px; }
+.tarjeta-ruta.compacta .ruta-resumen span { color: var(--gris); font-weight: 700; }
+.tarjeta-ruta.compacta .ruta-resumen em { display: none; }
+.tarjeta-ruta.compacta .cerrar { top: 50%; transform: translateY(-50%); right: .4rem; width: 30px; height: 30px; font-size: 1.05rem; }
+.mapa-lienzo:has(.tarjeta-ruta.compacta) .ficha { max-height: calc(100% - 6.4rem); }
+@media (max-width: 640px) {
+  .tarjeta-ruta.compacta { top: 4.1rem; bottom: auto; left: .6rem; right: auto; max-width: calc(100% - 1.2rem); padding: .4rem 2.7rem .4rem .45rem; }
+  .mapa-lienzo:has(.tarjeta-ruta.compacta) .ficha { max-height: calc(100% - 9rem); }
+}

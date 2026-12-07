@@ -12,7 +12,7 @@ window.MapaReal = (function () {
   let marcadores = {}, enPantalla = {}, zoomMpio = null, cajaMpio = null, pendiente = 0;
   let limitesVista = null, hayRuta = false, marcadorYo = null, marcadorMeta = null, eligiendo = null;
   const contenedor = () => document.getElementById("mapa-real");
-  // En computador la rueda siempre hace zoom (sin Ctrl). En celular se usan dos dedos, para que con uno se pueda bajar por la página
+  // En computador la rueda siempre hace zoom (sin Ctrl). En celular el mapa se mueve con un dedo y se acerca con dos
   const tactil = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
   // Espera a que el mapa termine de moverse (o 1,6 s como máximo, por si no había nada que mover)
   const esperarMovimiento = () => new Promise(r => { const t = setTimeout(r, 1600); mapa.once("moveend", () => { clearTimeout(t); r(); }); });
@@ -51,7 +51,7 @@ window.MapaReal = (function () {
       lienzo.insertAdjacentHTML("afterbegin", `<div class="mapa-real" id="mapa-real" aria-label="Mapa del municipio con calles"></div>`);
       mapa = new maplibregl.Map({
         container: contenedor(), style: estiloMapaReal(!propias), center: [-72.6, 8], zoom: 8,
-        attributionControl: { compact: true }, cooperativeGestures: tactil(), dragRotate: false, pitchWithRotate: false, touchPitch: false, maxZoom: 18.5,
+        attributionControl: { compact: true }, cooperativeGestures: false /* celular: un dedo mueve el mapa */, dragRotate: false, pitchWithRotate: false, touchPitch: false, maxZoom: 18.5,
         locale: {
           "CooperativeGesturesHandler.WindowsHelpText": "Usa Ctrl + la rueda del mouse para acercar el mapa",
           "CooperativeGesturesHandler.MacHelpText": "Usa ⌘ + la rueda del mouse para acercar el mapa",
