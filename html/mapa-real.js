@@ -237,6 +237,8 @@ window.MapaReal = (function () {
         } else {
           mk = new maplibregl.Marker({ element: elementoPin(NEGOCIOS_DATOS[p.i]), anchor: "bottom" }).setLngLat(f.geometry.coordinates);
         }
+        const el = mk.getElement();
+        el.addEventListener("animationend", () => el.classList.add("ya-cayo"), { once: true });
         marcadores[id] = mk;
       }
       nuevos[id] = mk;
@@ -374,6 +376,12 @@ window.MapaReal = (function () {
       // "tapa": alto de la tarjeta de la ruta (arriba en computador, abajo en celular), para que no tape el camino
       const chico = innerWidth < 640;
       mapa.fitBounds([[caja[0], caja[1]], [caja[2], caja[3]]], { padding: { top: chico ? 95 : Math.max(90, tapa + 30), bottom: chico ? Math.max(120, tapa + 24) : 95, left: chico ? 30 : 60, right: chico ? 30 : 60 }, maxZoom: 16.5, duration: 1100 });
+      return true;
+    },
+    /* Mientras la persona avanza: redibuja solo lo que falta (sin mover la cámara). coords = null borra la línea */
+    actualizarRuta(coords, modo) {
+      if (!visible || !hayRuta) return false;
+      mapa.getSource("ruta").setData(coords?.length > 1 ? { type: "Feature", properties: { modo }, geometry: { type: "LineString", coordinates: coords } } : vacio);
       return true;
     },
     quitarRuta() {

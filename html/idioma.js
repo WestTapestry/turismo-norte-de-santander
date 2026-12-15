@@ -134,6 +134,8 @@
     // Ruta
     "Cómo llegar a": "Directions to", "Quitar la ruta": "Remove route", "Ver ruta": "See route", "Estás aquí": "You are here",
     "Buscando dónde estás…": "Finding where you are…", "Calculando el camino…": "Calculating the route…",
+    "Afinando tu ubicación…": "Pinpointing your location…", "¡Llegaste!": "You're here!",
+    "Tomaste otro camino: buscando la ruta desde donde estás…": "You took another way: finding the route from where you are…",
     "En carro": "By car", "A pie": "On foot", "Iniciar viaje en Google Maps": "Start trip in Google Maps",
     "Cambiar el punto de salida": "Change starting point", "Salida marcada por ti en el mapa ·": "Start point set by you on the map ·",
     "Tu ubicación no se guarda: solo se usa para calcular este camino.": "Your location isn't stored: it's only used to calculate this route.",
@@ -200,6 +202,8 @@
     [/^(Hotel|Restaurante): (.+)$/, (m, t, s) => `${t === "Hotel" ? "Hotel" : "Restaurant"}: ${s}`],
     [/^A (\d[\d,]*) (km|m) de ti$/, (m, d, u) => `${num(d)} ${u} from you`],
     [/^\d[\d,]* (km|m)$/, m => num(m)],
+    [/^faltan (\d[\d,]* (?:km|m))$/, (m, d) => `${num(d)} to go`],
+    [/^¡Llegaste a (.+)!$/, (m, s) => `You've arrived at ${s}!`],
     [/^cierra a las (.+)$/, (m, h) => `closes at ${hora(h)}`],
     [/^abre (hoy|mañana|el (\S+)) a las (.+)$/, (m, c, d, h) => `opens ${c === "hoy" ? "today" : c === "mañana" ? "tomorrow" : DIA_LARGO[d] || d} at ${hora(h)}`],
     // Horarios: "Lun-Sáb 06:00-17:00", "Sáb, Dom 11:00-17:00", "Sáb-Dom", "Dom cerrado"

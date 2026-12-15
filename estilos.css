@@ -694,17 +694,25 @@ svg.zoom-mpio #capa-lugares { opacity: 0 !important; pointer-events: none; }
 .pin-real--hotel { --acento: #f4c21b; }
 .pin-real--restaurante { --acento: #f4a62a; }
 .pin-real-sombra { fill: rgba(11, 31, 58, .3); }
-@keyframes pin-cae { from { opacity: 0; transform: translateY(-14px); } }
+/* OJO: MapLibre ubica cada marcador con "transform" en el elemento raíz. Si una animación o
+   transición toca "transform" ahí, el marcador se sale de su coordenada y "viaja" al hacer zoom.
+   Por eso aquí solo se usan "translate" y "scale", que se suman al transform sin reemplazarlo. */
+@keyframes pin-cae { from { opacity: 0; translate: 0 -14px; } }
+/* OJO 2: MapLibre necesita position: absolute en cada marcador. Con "relative" los marcadores
+   quedan apilados uno debajo del otro (se corren 53 px por cada pin anterior) y saltan al hacer zoom. */
+.maplibregl-marker.pin-real, .maplibregl-marker.grupo-real, .maplibregl-marker.punto-yo, .maplibregl-marker.meta-ruta { position: absolute; }
 
 /* Grupo: anillo azul (hoteles) y coral (restaurantes) con el número */
 .grupo-real {
   position: relative; width: var(--tam); height: var(--tam); border-radius: 50%; border: 0; padding: 5px; cursor: pointer;
   background: conic-gradient(#4a5fd6 0 var(--h), #e0612f var(--h) 100%);
   box-shadow: 0 0 0 4px rgba(255, 255, 255, .75), 0 6px 14px rgba(11, 31, 58, .3);
-  transition: transform .25s cubic-bezier(.2, 1.5, .4, 1);
+  transition: scale .25s cubic-bezier(.2, 1.5, .4, 1);
   animation: pin-cae .5s cubic-bezier(.2, 1.4, .4, 1) backwards;
 }
-.grupo-real:hover, .grupo-real:focus-visible { transform: scale(1.12); }
+.grupo-real:hover, .grupo-real:focus-visible { scale: 1.12; }
+/* La caída se ve solo la primera vez: al volver a ponerlo (cuando se arma o deshace un grupo) aparece quieto */
+.pin-real.ya-cayo, .grupo-real.ya-cayo { animation: none; }
 .grupo-real-num {
   display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #fff;
   font: 800 1rem/1 var(--titulos); color: #0b1f3a;

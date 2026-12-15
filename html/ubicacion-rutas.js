@@ -27,6 +27,14 @@ const avisoMapa = (() => {
   };
 })();
 
+/* Distancia en línea recta (metros) entre dos puntos { lat, lon } */
+function metros(a, b) {
+  const r = Math.PI / 180, R = 6371000;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
 window.Ubicacion = (function () {
   let pos = null, vigia = null, esperando = null, ultimaLista = null, permiso = "prompt", avisoPrecision = false;
   const boton = () => document.getElementById("boton-ubicacion");
@@ -34,14 +42,6 @@ window.Ubicacion = (function () {
   const ua = navigator.userAgent;
   const esIphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const esAndroid = /Android/.test(ua);
-
-  /* Distancia en línea recta (metros) */
-  function metros(a, b) {
-    const r = Math.PI / 180, R = 6371000;
-    const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(h));
-  }
 
   function marcar(estado) {
     const b = boton();
@@ -83,6 +83,8 @@ window.Ubicacion = (function () {
       if (mpioActivo) { pintarOrden(); pintarListaNegocios(); }
     }
     if (primera) refrescarSugerencia();
+    // Si hay una ruta abierta: borra lo ya recorrido y recalcula si la persona se salió del camino
+    window.Rutas?.seguir(pos);
     // Ubicación muy aproximada (pasa en computadores sin GPS): se avisa una vez, si a los 6 s el GPS no la ha afinado
     if (primera && !avisoPrecision) setTimeout(() => {
       if (avisoPrecision || !pos || pos.manual || pos.precision <= 800) return;
@@ -116,7 +118,7 @@ window.Ubicacion = (function () {
         }
       };
       navigator.geolocation.getCurrentPosition(p => { nueva(p); listo(); }, fallo, { enableHighAccuracy: false, maximumAge: 120000, timeout: 12000 });
-      vigia = navigator.geolocation.watchPosition(p => { nueva(p); listo(); }, fallo, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+      vigia = navigator.geolocation.watchPosition(p => { nueva(p); listo(); }, fallo, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
     });
     return esperando;
   }
@@ -208,9 +210,23 @@ window.Ubicacion = (function () {
     } catch (e) {}
   })();
 
+  /* Espera (máx. "ms") a que el GPS dé una lectura con error menor a "limite" metros.
+     La primera lectura suele venir de la red (o de hace un rato) y puede estar a cuadras. */
+  function precisa(ms = 8000, limite = 40) {
+    return new Promise(ok => {
+      const fin = Date.now() + ms;
+      const revisar = () => {
+        if ((pos && !pos.manual && pos.precision <= limite) || Date.now() > fin) return ok(pos);
+        setTimeout(revisar, 300);
+      };
+      revisar();
+    });
+  }
+
   return {
     get pos() { return pos; },
     iniciar,
+    precisa,
     fijarManual,
     refrescarSugerencia,
     distancia: n => (pos && n && n.lat != null ? metros(pos, n) : null),
@@ -301,24 +317,108 @@ window.Rutas = (function () {
       return;
     }
     if (actual?.n !== n) return;
+    // La primera lectura puede ser la de la red (a cuadras): se esperan unos segundos a que el GPS la afine
+    if (!desde.manual && desde.precision > 40) {
+      mostrarTarjeta(cabeza(n) + `<p class="ruta-espera"><span class="girando"></span>Afinando tu ubicación…</p>`);
+      desde = (await Ubicacion.precisa(8000, 40)) || desde;
+      if (actual?.n !== n) return;
+    }
     mostrarTarjeta(cabeza(n) + `<p class="ruta-espera"><span class="girando"></span>Calculando el camino…</p>`);
-    const [rc, rp] = await Promise.allSettled([pedir("car", desde, n), pedir("foot", desde, n)]);
+    const caminos = await calcular(desde, n);
     if (actual?.n !== n) return;
-    let carro = rc.status === "fulfilled" ? rc.value : null, pie = rp.status === "fulfilled" ? rp.value : null;
-    if (!carro && !pie) {
+    if (!caminos) {
       mostrarTarjeta(cabeza(n) + `<p class="ruta-error">No pudimos calcular el camino en este momento.</p>
         <div class="ruta-viaje"><a class="boton" target="_blank" rel="noopener" href="${enlaceGoogle(n, "carro", desde)}">Abrir en Google Maps</a></div>`);
       return;
     }
+    actual = { n, desde: { ...desde }, ...caminos, modo: caminos.pie.distance < 1200 ? "pie" : "carro", manual: !!desde.manual, idx: 0, fuera: 0, recalculado: Date.now() };
+    pintar(true);
+  }
+
+  /* Pide el camino en carro y a pie. Devuelve { carro, pie } o null si no hay ninguno */
+  async function calcular(desde, n) {
+    const [rc, rp] = await Promise.allSettled([pedir("car", desde, n), pedir("foot", desde, n)]);
+    let carro = rc.status === "fulfilled" ? rc.value : null, pie = rp.status === "fulfilled" ? rp.value : null;
+    if (!carro && !pie) return null;
     // A pie: si el servicio da una vuelta absurda (pasa en vías sin datos peatonales), se usa el camino en carro a paso de caminante
     if (carro && (!pie || pie.distance > carro.distance * 1.8)) pie = { ...carro, duration: carro.distance / 1.25, porVia: true };
     if (!carro) carro = { ...pie, duration: pie.duration / 6 };
-    actual = { n, desde: { ...desde }, carro, pie, modo: pie.distance < 1200 ? "pie" : "carro" };
-    pintar(true);
+    return { carro, pie };
+  }
+
+  /* ---------- Seguimiento mientras la persona avanza ----------
+     Con cada posición nueva del GPS:
+     - busca el punto del camino más cercano y borra lo que ya quedó atrás;
+     - si la persona está lejos del camino en dos lecturas seguidas (se pasó una cuadra,
+       tomó otra calle), pide un camino nuevo desde donde está (máx. uno cada 10 s);
+     - al llegar, avisa y quita la línea. */
+  const aXY = (o, c) => [(c[0] - o.lon) * 111320 * Math.cos(o.lat * Math.PI / 180), (c[1] - o.lat) * 110540];
+  function masCercano(coords, p, desde) {
+    let mejor = { d: Infinity, i: desde, punto: coords[desde] };
+    for (let i = Math.max(0, desde); i < coords.length - 1; i++) {
+      const [ax, ay] = aXY(p, coords[i]), [bx, by] = aXY(p, coords[i + 1]);
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+      const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+      const d = Math.hypot(ax + dx * t, ay + dy * t);
+      if (d < mejor.d) mejor = { d, i, punto: [coords[i][0] + (coords[i + 1][0] - coords[i][0]) * t, coords[i][1] + (coords[i + 1][1] - coords[i][1]) * t] };
+    }
+    return mejor;
+  }
+  const largo = cs => { let s = 0; for (let i = 1; i < cs.length; i++) s += metros({ lon: cs[i - 1][0], lat: cs[i - 1][1] }, { lon: cs[i][0], lat: cs[i][1] }); return s; };
+  const caminoDe = a => [...(a.modo === "pie" ? a.pie : a.carro).geometry.coordinates, [a.n.lon, a.n.lat]];
+
+  function seguir(p) {
+    const a = actual;
+    if (!a || !a.carro || a.manual || a.llego || a.recalculando || p.manual || !window.MapaReal?.estaVisible()) return;
+    const n = a.n, r = a.modo === "pie" ? a.pie : a.carro;
+    // ¿Llegó?
+    if (metros(p, n) <= Math.max(25, Math.min(p.precision, 45))) {
+      a.llego = true;
+      window.MapaReal.actualizarRuta(null);
+      const res = tarjeta().querySelector(".ruta-resumen");
+      if (res) res.innerHTML = "<b>¡Llegaste!</b>";
+      avisoMapa("¡Llegaste a " + n.nombre + "!", 6000);
+      return;
+    }
+    const coords = caminoDe(a);
+    // Se busca desde un poco antes del último punto alcanzado: así no "salta" a otra parte del camino que pase cerca
+    const c = masCercano(coords, p, Math.max(0, a.idx - 3));
+    const tolerancia = Math.max(40, Math.min(p.precision * 1.5, 90));
+    if (c.d > tolerancia && p.precision <= 120) {
+      a.fuera++;
+      if (a.fuera >= 2 && Date.now() - a.recalculado > 10000) { recalcular(p); return; }
+    } else {
+      a.fuera = 0;
+      a.idx = c.i;
+    }
+    // Lo que falta: desde el punto azul, pasando por el punto del camino más cercano, hasta el lugar
+    const falta = [c.punto, ...coords.slice(c.i + 1)];
+    window.MapaReal.actualizarRuta([[p.lon, p.lat], ...falta], a.modo);
+    // Tiempo y distancia que quedan
+    const m = largo(falta), seg = r.duration * Math.min(1, m / Math.max(1, r.distance));
+    const res = tarjeta().querySelector(".ruta-resumen");
+    if (res) { res.querySelector("b").textContent = tiempo(seg); res.querySelector("span").textContent = "· " + textoDistancia(m); }
+    const btn = tarjeta().querySelector(`.ruta-modos button[data-m="${a.modo}"]`);
+    if (btn) { btn.querySelector("b").textContent = tiempo(seg); btn.querySelector("small").textContent = (a.modo === "pie" ? "A pie · " : "En carro · ") + "faltan " + textoDistancia(m); }
+  }
+
+  async function recalcular(p) {
+    const a = actual;
+    a.recalculando = true;
+    a.recalculado = Date.now();
+    avisoMapa("Tomaste otro camino: buscando la ruta desde donde estás…", 3500);
+    const caminos = await calcular(p, a.n);
+    a.recalculando = false;
+    a.recalculado = Date.now();
+    a.fuera = 0;
+    if (actual !== a || !caminos) return;   // si falla, se queda el camino anterior y se vuelve a intentar luego
+    Object.assign(a, caminos, { desde: { ...p }, idx: 0 });
+    pintar(false);
   }
 
   function pintar(encuadrar) {
     const { n, carro, pie, modo, desde } = actual, r = modo === "pie" ? pie : carro;
+    actual.idx = 0;
     mostrarTarjeta(cabeza(n) + `
       <div class="ruta-resumen">${modo === "pie" ? ICONO_PIE : ICONO_CARRO}<b>${tiempo(r.duration)}</b><span>· ${textoDistancia(r.distance)}</span><em>Ver ruta</em></div>
       <div class="ruta-modos" role="tablist">
@@ -338,6 +438,10 @@ window.Rutas = (function () {
       pintar(true);
     }));
     if (encuadrar) window.MapaReal?.mostrarRuta(r.geometry, modo, [desde.lon, desde.lat], [n.lon, n.lat], tarjeta().offsetHeight);
+    else window.MapaReal?.actualizarRuta([[desde.lon, desde.lat], ...r.geometry.coordinates, [n.lon, n.lat]], modo);
+    // Si la persona ya avanzó (p. ej. cambió de carro a pie a mitad de camino), se recorta de una vez
+    const yo = Ubicacion.pos;
+    if (yo && !yo.manual && !actual.manual && metros(yo, desde) > 15) seguir(yo);
   }
 
   function quitar() {
@@ -348,7 +452,7 @@ window.Rutas = (function () {
     window.MapaReal?.quitarRuta();
   }
 
-  return { trazar, quitar, get activa() { return !!actual; } };
+  return { trazar, quitar, seguir, get activa() { return !!actual; } };
 })();
 
 document.getElementById("boton-ubicacion")?.addEventListener("click", () => Ubicacion.cercaDeMi());
