@@ -203,7 +203,7 @@ window.MapaReal = (function () {
         <circle fill="#fff" cx="0" cy="-46" r="14.8"/>
         <use href="#${info.id}" x="-11.4" y="-58" width="22.8" height="22.8" style="color:${info.color}"/>
       </svg><span class="etq-real">${escapar(n.nombre)}</span>`;
-    el.addEventListener("click", e => { e.stopPropagation(); abrirFichaNegocio(n); mapa.easeTo({ center: [n.lon, n.lat], duration: 500 }); });
+    el.addEventListener("click", e => { e.stopPropagation(); abrirFichaNegocio(n); if (ficha.classList.contains("visible")) mapa.easeTo({ center: [n.lon, n.lat], offset: desplazarPorFicha(), duration: 500 }); });
     return el;
   }
   function elementoGrupo(total, hoteles) {
@@ -253,6 +253,9 @@ window.MapaReal = (function () {
     Object.values(enPantalla).forEach(m => m.remove());
     marcadores = {}; enPantalla = {};
   }
+
+  /* En celular la ficha queda abajo sobre el mapa: el lugar se centra en la parte que queda libre (arriba) */
+  const desplazarPorFicha = () => (innerWidth < 640 && ficha.classList.contains("visible") ? [0, -Math.round(ficha.offsetHeight / 2)] : [0, 0]);
 
   const relleno = () => {
     const chico = innerWidth < 640;
@@ -314,7 +317,7 @@ window.MapaReal = (function () {
     /* Desde la lista: vuela al lugar exacto */
     enfocar(n) {
       if (!visible || n.aprox) return;
-      mapa.flyTo({ center: [n.lon, n.lat], zoom: Math.max(mapa.getZoom(), 16.5), duration: 1100 });
+      mapa.flyTo({ center: [n.lon, n.lat], zoom: Math.max(mapa.getZoom(), 16.5), offset: desplazarPorFicha(), duration: 1100 });
     },
 
     /* ---------- Punto azul: dónde está la persona ---------- */

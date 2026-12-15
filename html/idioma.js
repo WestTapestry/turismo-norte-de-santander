@@ -5,7 +5,8 @@
    pintando) con el diccionario de abajo. Los nombres propios (lugares,
    municipios, subregiones) y los datos de cada sitio no se traducen.
    Se carga en <head>, antes que todo, para que no se vea el español
-   ni un instante.
+   ni un instante. Al cambiar con el botón NO se recarga la página:
+   se traduce en vivo (o se devuelven los textos originales).
    Elegir idioma: botón ES | EN del encabezado, o ?lang=en / ?lang=es.
    Lo elegido se recuerda en este navegador (localStorage).
    ============================================================ */
@@ -16,18 +17,10 @@
   try { guardado = localStorage.getItem(CLAVE); } catch (e) {}
   // Sin preferencia guardada: español si el navegador usa español; si no, inglés (turistas extranjeros)
   const delNavegador = (navigator.languages || [navigator.language || "es"]).some(l => /^es\b/i.test(l)) ? "es" : "en";
-  const idioma = pedido === "en" || pedido === "es" ? pedido : guardado === "en" || guardado === "es" ? guardado : delNavegador;
+  let idioma = pedido === "en" || pedido === "es" ? pedido : guardado === "en" || guardado === "es" ? guardado : delNavegador;
   window.IDIOMA = idioma;
   document.documentElement.lang = idioma;
 
-  /* Cambiar de idioma: se guarda y se recarga la página en el mismo sitio */
-  window.cambiarIdioma = function (nuevo) {
-    try { localStorage.setItem(CLAVE, nuevo); } catch (e) {}
-    const p = new URLSearchParams(location.search);
-    p.delete("lang");
-    const q = p.toString();
-    location.replace(location.pathname + (q ? "?" + q : "") + location.hash);
-  };
 
   /* ---------- Diccionario (texto exacto en español → inglés) ---------- */
   const EN = {
@@ -245,6 +238,8 @@
   window.t = s => (idioma === "en" ? traducir(s) ?? s : s);
 
   /* ---------- Traducción de lo que aparece en pantalla ---------- */
+  // Lo que estaba en español antes de traducirlo, para volver sin recargar la página
+  const originalTexto = new Map(), originalAttr = new Map();
   const ATRIBUTOS = ["placeholder", "aria-label", "title", "alt", "data-dice"];
   function texto(n) {
     const v = n.nodeValue;
@@ -254,14 +249,18 @@
     if (tr === null || tr === limpio) return;
     const antes = /^\s/.test(v) ? " " : "", despues = /\s$/.test(v) ? " " : "";
     const nuevo = antes + tr + despues;
-    if (nuevo !== v) n.nodeValue = nuevo;
+    if (nuevo !== v) { originalTexto.set(n, v); n.nodeValue = nuevo; }
   }
   function atributos(e) {
     for (const a of ATRIBUTOS) {
       const v = e.getAttribute?.(a);
       if (!v) continue;
       const tr = traducir(v.replace(/\s+/g, " ").trim());
-      if (tr !== null && tr !== v) e.setAttribute(a, tr);
+      if (tr !== null && tr !== v) {
+        if (!originalAttr.has(e)) originalAttr.set(e, {});
+        originalAttr.get(e)[a] = v;
+        e.setAttribute(a, tr);
+      }
     }
   }
   function recorrer(raiz) {
@@ -276,26 +275,66 @@
     }
   }
 
+  /* Inglés: se traduce todo lo que hay y lo que se vaya pintando (MutationObserver) */
+  const vigia = new MutationObserver(cambios => {
+    for (const c of cambios) {
+      if (c.type === "characterData") texto(c.target);
+      else if (c.type === "attributes") atributos(c.target);
+      else c.addedNodes.forEach(recorrer);
+    }
+  });
+  // El título de la pestaña se traduce como cualquier texto (así se puede devolver al español)
+  const titulo = () => { const e = document.querySelector("title"); if (e) recorrer(e); };
+  function encenderIngles() {
+    vigia.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS });
+    if (document.body) recorrer(document.body);
+    titulo();
+  }
+  /* Español: se deja de traducir y se devuelve cada texto a como estaba */
+  function volverEspanol() {
+    vigia.disconnect();
+    originalTexto.forEach((v, n) => { n.nodeValue = v; });
+    originalAttr.forEach((attrs, e) => { for (const a in attrs) e.setAttribute(a, attrs[a]); });
+    originalTexto.clear(); originalAttr.clear();
+  }
   if (idioma === "en") {
-    new MutationObserver(cambios => {
-      for (const c of cambios) {
-        if (c.type === "characterData") texto(c.target);
-        else if (c.type === "attributes") atributos(c.target);
-        else c.addedNodes.forEach(recorrer);
-      }
-    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS });
+    vigia.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS });
     document.addEventListener("DOMContentLoaded", () => {
       recorrer(document.body);
-      document.title = traducir(document.title) || document.title;
+      titulo();
     });
   }
+
+  /* Cambiar de idioma en vivo, sin recargar: el interruptor se desliza y el texto cambia con un fundido suave */
+  function marcarBoton() {
+    const b = document.getElementById("boton-idioma");
+    if (!b) return;
+    b.classList.toggle("en", idioma === "en");
+    b.querySelectorAll("[data-idioma]").forEach(x => x.classList.toggle("activo", x.dataset.idioma === idioma));
+    b.setAttribute("aria-pressed", idioma === "en");
+    b.setAttribute("aria-label", idioma === "en" ? "Cambiar a español" : "Switch to English");
+  }
+  window.cambiarIdioma = function (nuevo) {
+    if (nuevo === idioma) return;
+    try { localStorage.setItem(CLAVE, nuevo); } catch (e) {}
+    idioma = nuevo;
+    window.IDIOMA = nuevo;
+    document.documentElement.lang = nuevo;
+    // Si la dirección traía ?lang=, se quita para que no contradiga lo elegido (sin recargar)
+    const p = new URLSearchParams(location.search);
+    if (p.has("lang")) { p.delete("lang"); const q = p.toString(); history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash); }
+    marcarBoton();   // el interruptor se mueve ya (es una transición de CSS)
+    const aplicar = () => (nuevo === "en" ? encenderIngles() : volverEspanol());
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !quieto) document.startViewTransition(aplicar);
+    else aplicar();
+  };
 
   /* Botón ES | EN del encabezado */
   document.addEventListener("DOMContentLoaded", () => {
     const b = document.getElementById("boton-idioma");
     if (!b) return;
-    b.querySelectorAll("[data-idioma]").forEach(x => x.classList.toggle("activo", x.dataset.idioma === idioma));
-    b.setAttribute("aria-label", idioma === "en" ? "Cambiar a español" : "Switch to English");
+    marcarBoton();
     b.addEventListener("click", () => cambiarIdioma(idioma === "en" ? "es" : "en"));
   });
 })();

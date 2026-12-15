@@ -946,10 +946,77 @@ svg.zoom-mpio #capa-lugares { opacity: 0 !important; pointer-events: none; }
 
 /* Botón de idioma ES | EN */
 .boton-idioma {
-  display: inline-flex; flex: none; padding: 3px; border: 0; border-radius: 999px; cursor: pointer;
+  position: relative; display: inline-flex; flex: none; padding: 3px; border: 0; border-radius: 999px; cursor: pointer;
   background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3);
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  view-transition-name: boton-idioma;   /* queda fuera del fundido: el interruptor se ve deslizarse */
 }
-.boton-idioma span { font: 800 .82rem/1 var(--cuerpo); color: rgba(255, 255, 255, .85); padding: .45em .75em; border-radius: 999px; transition: background .2s, color .2s; }
-.boton-idioma span.activo { background: var(--amarillo); color: var(--verde-oscuro); }
+.boton-idioma:focus { outline: none; }
+.boton-idioma:focus-visible { outline: 2px solid var(--amarillo); outline-offset: 3px; }
+/* Píldora amarilla que se desliza de ES a EN */
+.boton-idioma::before {
+  content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px;
+  background: var(--amarillo); box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+  transition: transform .32s cubic-bezier(.3, 1.35, .5, 1);
+}
+.boton-idioma.en::before { transform: translateX(100%); }
+.boton-idioma:active::before { transform: scaleX(1.08); }
+.boton-idioma.en:active::before { transform: translateX(100%) scaleX(1.08); }
+.boton-idioma span { position: relative; width: 2.55em; text-align: center; font: 800 .82rem/1 var(--cuerpo); color: rgba(255, 255, 255, .85); padding: .45em 0; border-radius: 999px; transition: color .25s; }
+.boton-idioma span.activo { color: var(--verde-oscuro); }
+/* Cambio de idioma: fundido corto del texto (sin recargar la página) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: ease; }
+::view-transition-old(boton-idioma) { display: none; }
+::view-transition-new(boton-idioma) { animation: none; }
+::view-transition-group(boton-idioma) { animation: none; }
+/* Sin el cuadro azul que pone el celular al tocar */
+button, a, .boton, [role="button"], [role="tab"] { -webkit-tap-highlight-color: transparent; }
 .boton-idioma:hover span:not(.activo) { color: #fff; }
 .encabezado .menu { margin-left: auto; }
+
+/* ============================================================
+   Celular: mapa más alto, y ficha y tarjeta de ruta compactas
+   (antes la ficha o la tarjeta tapaban casi todo el mapa)
+   ============================================================ */
+@media (max-width: 640px) {
+  /* Alto de la pantalla menos el encabezado y una franja para poder seguir bajando la página con el dedo */
+  #mapa-svg { height: 74vh; height: clamp(440px, calc(100svh - 190px), 760px); }
+
+  /* Ficha: hoja baja que ocupa como máximo ~la mitad del mapa; "Cómo llegar" siempre a la vista */
+  .ficha { left: .5rem; right: .5rem; bottom: .5rem; width: auto; max-height: 52%; border-radius: 18px; }
+  .ficha-cabeza { height: 54px; }
+  .ficha-cabeza .insignia { width: 40px !important; height: 40px !important; box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 6px 14px rgba(0, 0, 0, .25); }
+  .ficha-foto img { aspect-ratio: 16 / 6; }
+  .ficha .cerrar { top: .45rem; right: .45rem; width: 32px; height: 32px; }
+  .ficha .cuerpo { padding: .65rem .85rem 0; }
+  .ficha h4 { font-size: 1.12rem; line-height: 1.2; }
+  .ficha-sub { font-size: .82rem; }
+  .ficha p { font-size: .86rem; margin: .2rem 0 .6rem; }
+  .ficha-datos { font-size: .84rem; margin: .3rem 0 .6rem; }
+  .ficha-datos li { grid-template-columns: 70px 1fr; }
+  .ficha-acciones {
+    position: sticky; bottom: 0; z-index: 1; margin: 0 -.85rem; padding: .55rem .85rem .75rem;
+    background: linear-gradient(rgba(255, 255, 255, 0), #fff .55rem); flex-wrap: nowrap;
+  }
+  .ficha-acciones .boton { font-size: .86rem; padding: .5em .95em; }
+  .ficha-fuente { padding-bottom: .2rem; }
+
+  /* Tarjeta de la ruta: más baja (nombre en una línea, modos y botones más chicos) */
+  .tarjeta-ruta { bottom: .5rem; right: .5rem; left: .5rem; padding: .6rem .65rem .55rem; border-radius: 18px; max-height: 48%; }
+  .tarjeta-ruta .cerrar { top: .45rem; right: .45rem; width: 30px; height: 30px; font-size: 1.05rem; }
+  .tarjeta-ruta:not(.compacta) .ruta-destino { gap: .5rem; padding-right: 2.1rem; }
+  .tarjeta-ruta:not(.compacta) .ruta-destino .insignia { width: 30px !important; height: 30px !important; }
+  .tarjeta-ruta:not(.compacta) .ruta-destino > div { min-width: 0; }
+  .tarjeta-ruta:not(.compacta) .ruta-destino small { font-size: .62rem; }
+  .tarjeta-ruta:not(.compacta) .ruta-destino b { display: block; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ruta-modos { margin: .5rem 0 .5rem; gap: .35rem; }
+  .ruta-modos button { padding: .3rem .45rem; gap: .35rem; border-radius: 12px; }
+  .ruta-modos button svg { width: 20px; height: 20px; }
+  .ruta-modos button b { font-size: .92rem; }
+  .ruta-modos button small { font-size: .66rem; }
+  .ruta-viaje .boton { font-size: .82rem; padding: .45em .7em; }
+  .ruta-acciones { margin-top: .4rem; }
+  .ruta-espera { margin: .5rem 0 .2rem; font-size: .9rem; }
+  /* Nombre sobre el pin: sin salirse del mapa */
+  .pin-real .etq-real { max-width: 62vw; overflow: hidden; text-overflow: ellipsis; }
+}
